@@ -1,0 +1,245 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home/sidebarparts/annonce.css' %}">
+<main>
+    <form method="post" action="{% url 'ajouter_annonce' %}" enctype="multipart/form-data" id="locationForm">
+        {% csrf_token %}
+        
+        <div>
+            <label for="titre">Titre de l'annonce :</label>
+            {{ formulaire.titre }}
+            {% if formulaire.titre.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.titre.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="description">Description :</label>
+            {{ formulaire.description }}
+            {% if formulaire.description.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.description.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="adresse">Adresse :</label>
+            {{ formulaire.adresse }}
+            {% if formulaire.adresse.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.adresse.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        <div>
+            <label for="surface">Surface :</label>
+            {{ formulaire.surface }}
+            {% if formulaire.surface.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.surface.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        <div>
+            <label for="chambre">Chambre :</label>
+            {{ formulaire.chambre }}
+            {% if formulaire.chambre.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.chambre.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        <div>
+            <label for="etage">Etage :</label>
+            {{ formulaire.etage }}
+            {% if formulaire.etage.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.etage.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="prix">Prix :</label>
+            {{ formulaire.prix }}
+            {% if formulaire.prix.errors %}
+                <ul class="error-list">
+                    {% for error in formulaire.prix.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        <div class="checkk">
+            <div>
+                <label for="parking">Parking :</label>
+                {{ formulaire.parking }} 
+                {% if formulaire.parking.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.parking.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div>
+                <label for="wifi">Wifi :</label>
+                {{ formulaire.wifi }} 
+                {% if formulaire.wifi.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.wifi.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div>
+                <label for="fumeur">Fumeur :</label>
+                {{ formulaire.fumeur }} 
+                {% if formulaire.fumeur.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.fumeur.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            <div>
+                <label for="animaux">Animaux :</label>
+                {{ formulaire.animaux }} 
+                {% if formulaire.animaux.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.animaux.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="image-upload-container">
+            <label for="photos" class="file-label">
+                <span class="upload-text">Ajouter une image</span>
+                <span class="upload-hint">Cliquez ou glissez-déposez votre image ici</span>
+            </label>
+            <input type="file" id="photos" name="image" multiple>
+            <div class="image-preview-container" id="preview-container"></div>
+            <div class="file-name"></div>
+            <div class="upload-progress" style="display: none;">
+                <div class="upload-progress-bar" style="width: 0%;"></div>
+            </div>
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+        
+        <button type="submit">Publier</button>
+    </form>
+</main>
+
+<script>
+    const photoInput = document.getElementById('photos');
+    const previewContainer = document.getElementById('preview-container');
+    const errorMessage = document.getElementById('errorMessage');
+    const progressBar = document.querySelector('.upload-progress');
+    const progressBarFill = document.querySelector('.upload-progress-bar');
+    const MAX_FILES = 10;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+    let selectedFiles = [];
+    
+    const dataTransfer = new DataTransfer();
+    
+    photoInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+    
+        if (selectedFiles.length + files.length > MAX_FILES) {
+            errorMessage.textContent = `Vous ne pouvez pas uploader plus de ${MAX_FILES} photos.`;
+            return;
+        }
+    
+        errorMessage.textContent = '';
+        
+        progressBar.style.display = 'block';
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            progressBarFill.style.width = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    progressBar.style.display = 'none';
+                    progressBarFill.style.width = '0%';
+                }, 500);
+            }
+        }, 100);
+    
+        files.forEach(file => {
+            if (file.size > MAX_FILE_SIZE) {
+                errorMessage.textContent = `Le fichier ${file.name} dépasse la taille maximale de 5MB.`;
+                return;
+            }
+    
+            if (!file.type.startsWith('image/')) {
+                errorMessage.textContent = `Le fichier ${file.name} n'est pas une image.`;
+                return;
+            }
+    
+            selectedFiles.push(file);
+            dataTransfer.items.add(file); 
+    
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'image-preview';
+                previewDiv.innerHTML = `
+                    <img src="${event.target.result}" alt="${file.name}">
+                    <button type="button" class="remove-image" data-filename="${file.name}">×</button>
+                `;
+                previewContainer.appendChild(previewDiv);
+            };
+            reader.readAsDataURL(file);
+        });
+    
+        photoInput.files = dataTransfer.files;
+    });
+    
+    previewContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-image')) {
+            const filename = e.target.getAttribute('data-filename');
+            
+            selectedFiles = selectedFiles.filter(file => file.name !== filename);
+            
+            dataTransfer.items.clear();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            
+            photoInput.files = dataTransfer.files;
+            
+            e.target.closest('.image-preview').remove();
+        }
+    });
+    
+    document.getElementById('locationForm').addEventListener('submit', function(e) {
+        if (selectedFiles.length === 0) {
+            e.preventDefault();
+            errorMessage.textContent = 'Veuillez ajouter au moins une photo';
+            return;
+        }
+    });
+</script>
+
+{% endblock %}

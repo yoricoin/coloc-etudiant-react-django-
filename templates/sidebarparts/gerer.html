@@ -1,0 +1,504 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/users/manage.css' %}">
+<main class="gestion-utilisateurs">
+    <h2>Gérer les utilisateurs</h2>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <table class="user-table">
+        <thead>
+            <tr>
+                <th>Nom d'utilisateur</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Changer rôle</th>
+                <th>Supprimer</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.get_role_display }}</td>
+                    <td>
+                        <form method="post" action="{% url 'manage_user_role' user.id %}">
+                            {% csrf_token %}
+                            <select name="nouveau_role">
+                                <option value="user" {% if user.role == 'user' %}selected{% endif %}>Utilisateur</option>
+                                <option value="moderateur" {% if user.role == 'moderateur' %}selected{% endif %}>Modérateur</option>
+                            </select>
+                            <button type="submit">Changer</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'supprimer_utilisateur' user.id %}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                            {% csrf_token %}
+                            <button type="submit" class="delete-btn">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</main>
+<script>
+    // Ajoutez ce script à la fin de votre HTML, juste avant la fermeture de la balise </body>
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Créer l'élément modal une seule fois et l'ajouter au body
+    const modalOverlay = document.createElement('div');
+    modalOverlay.className = 'modal-overlay';
+    modalOverlay.innerHTML = `
+        <div class="modal-container">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Confirmation de suppression</h3>
+            </div>
+            <div class="modal-content">
+                <p>Êtes-vous sûr de vouloir supprimer cet utilisateur ?</p>
+                <div class="user-info">
+                    <span id="delete-username"></span>
+                </div>
+                <p>Cette action est irréversible.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel">Annuler</button>
+                <button class="modal-btn modal-btn-confirm">Supprimer</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modalOverlay);
+
+    // Récupérer les éléments nécessaires
+    const cancelBtn = modalOverlay.querySelector('.modal-btn-cancel');
+    const confirmBtn = modalOverlay.querySelector('.modal-btn-confirm');
+    const usernameElement = document.getElementById('delete-username');
+    
+    let currentForm = null;
+    
+    // Ajouter les gestionnaires d'événements pour tous les formulaires de suppression
+    document.querySelectorAll('form[action*="supprimer_utilisateur"]').forEach(form => {
+        // Supprimer l'attribut onsubmit existant
+        form.removeAttribute('onsubmit');
+        
+        // Ajouter notre propre gestionnaire d'événement
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            currentForm = this;
+            
+            // Récupérer le nom d'utilisateur depuis la rangée du tableau
+            const row = this.closest('tr');
+            const username = row.querySelector('td:first-child').textContent;
+            
+            // Mettre à jour le contenu de la modal
+            usernameElement.textContent = username;
+            
+            // Afficher la modal
+            modalOverlay.classList.add('active');
+        });
+    });
+    
+    // Gestionnaire pour le bouton Annuler
+    cancelBtn.addEventListener('click', function() {
+        modalOverlay.classList.remove('active');
+        currentForm = null;
+    });
+    
+    // Gestionnaire pour le bouton Confirmer
+    confirmBtn.addEventListener('click', function() {
+        if (currentForm) {
+            currentForm.submit();
+        }
+        modalOverlay.classList.remove('active');
+    });
+    
+    // Fermer la modal si on clique en dehors
+    modalOverlay.addEventListener('click', function(e) {
+        if (e.target === modalOverlay) {
+            modalOverlay.classList.remove('active');
+            currentForm = null;
+        }
+    });
+});
+</script>
+<style>
+/* Police moderne */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+/* Variables de couleur */
+:root {
+    --primary-color: #6c63ff;  /* Violet/bleu doux */
+    --secondary-color: #4d44db; /* Violet plus foncé */
+    --accent-color: #ff6584;   /* Rose pour les accents */
+    --light-color: #f8f9fa;    /* Fond clair */
+    --dark-color: #343a40;     /* Texte foncé */
+    --hover-color: #f0f0ff;    /* Couleur de survol légère */
+    --border-color: #e1e1e1;   /* Couleur des bordures */
+}
+
+/* Style pour la page de gestion des utilisateurs */
+.gestion-utilisateurs {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    font-family: 'Poppins', sans-serif;
+}
+
+.gestion-utilisateurs h2 {
+    color: var(--dark-color);
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+    font-weight: 600;
+    position: relative;
+    padding-bottom: 0.8rem;
+}
+
+.gestion-utilisateurs h2::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 2px;
+}
+
+/* Messages d'alerte */
+.messages {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1.5rem;
+}
+
+.messages li {
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.8rem;
+    border-radius: 8px;
+    font-weight: 500;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    position: relative;
+    padding-left: 2.5rem;
+}
+
+.messages li::before {
+    font-family: 'FontAwesome';
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.messages .success {
+    background-color: #e5f8ed;
+    color: #0a6c3b;
+    border-left: 4px solid #0a6c3b;
+}
+
+.messages .success::before {
+    content: '\f058'; /* Icône check-circle */
+}
+
+.messages .error {
+    background-color: #fee7e9;
+    color: #b91c31;
+    border-left: 4px solid #b91c31;
+}
+
+.messages .error::before {
+    content: '\f057'; /* Icône times-circle */
+}
+
+.messages .warning {
+    background-color: #fff8e6;
+    color: #cc8a00;
+    border-left: 4px solid #cc8a00;
+}
+
+.messages .warning::before {
+    content: '\f071'; /* Icône exclamation-triangle */
+}
+
+.messages .info {
+    background-color: #e6f3ff;
+    color: #0a6ebd;
+    border-left: 4px solid #0a6ebd;
+}
+
+.messages .info::before {
+    content: '\f05a'; /* Icône info-circle */
+}
+
+/* Tableau des utilisateurs */
+.user-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background-color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.user-table thead {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+}
+
+.user-table th {
+    padding: 1rem 1.2rem;
+    text-align: left;
+    color: white;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.user-table td {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+}
+
+.user-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.user-table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.user-table tbody tr:nth-child(even) {
+    background-color: var(--light-color);
+}
+
+.user-table tbody tr:hover {
+    background-color: var(--hover-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Formulaires et boutons */
+form {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+select {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background-color: #fff;
+    margin-right: 0.6rem;
+    font-size: 0.9rem;
+    font-family: 'Poppins', sans-serif;
+    color: var(--dark-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+}
+
+button {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+button[type="submit"]:not(.delete-btn) {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+}
+
+button[type="submit"]:not(.delete-btn):hover {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.delete-btn {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.delete-btn:hover {
+    background-color: #e15572;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Responsive design */
+@media screen and (max-width: 768px) {
+    .gestion-utilisateurs {
+        padding: 1.5rem 1rem;
+    }
+    
+    .user-table {
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .user-table th,
+    .user-table td {
+        padding: 0.8rem 1rem;
+    }
+    
+    form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    select {
+        margin-right: 0;
+        margin-bottom: 0.6rem;
+        width: 100%;
+    }
+    
+    button {
+        width: 100%;
+    }
+}
+/* Ajoutez ce CSS à votre fichier CSS existant */
+
+/* Modal de confirmation de suppression */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-container {
+    background-color: white;
+    padding: 2rem;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    transform: translateY(-20px);
+    transition: all 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+.modal-overlay.active .modal-container {
+    transform: translateY(0);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    color: var(--dark-color);
+}
+
+.modal-header i {
+    font-size: 1.8rem;
+    color: var(--accent-color);
+    margin-right: 1rem;
+}
+
+.modal-header h3 {
+    font-weight: 600;
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.modal-content {
+    margin-bottom: 2rem;
+    color: #666;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.modal-content .user-info {
+    margin-top: 0.5rem;
+    padding: 0.8rem;
+    background-color: var(--light-color);
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-btn {
+    padding: 0.7rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.modal-btn-cancel {
+    background-color: #e9ecef;
+    color: #495057;
+    margin-right: 1rem;
+}
+
+.modal-btn-cancel:hover {
+    background-color: #dee2e6;
+}
+
+.modal-btn-confirm {
+    background: linear-gradient(135deg, var(--accent-color), #e15572);
+    color: white;
+}
+
+.modal-btn-confirm:hover {
+    background: linear-gradient(135deg, #e15572, var(--accent-color));
+    box-shadow: 0 4px 8px rgba(255, 101, 132, 0.3);
+    transform: translateY(-2px);
+}
+
+/* Animation pour l'icône d'avertissement */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.modal-header i {
+    animation: pulse 2s infinite;
+}
+</style>
+{% endblock %}

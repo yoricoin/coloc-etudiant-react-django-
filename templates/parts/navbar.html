@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniColoc</title>
+    <!-- Lien pour les icônes Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{%static 'css/parts/nav.css' %}">
+    <link rel="stylesheet" href="{%static 'css/parts/navsidebar.css' %}">
+   
+   
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="navbar-container">
+            <a href="{% url 'home' %}" class="navbar-logo">UniColoc</a>
+            <ul class="navbar-menu">
+                <li class="navbar-item"><a href="{% url 'home' %}" class="navbar-link">Accueil</a></li>
+                <li class="navbar-item"><a href="{% url 'services' %}" class="navbar-link">Services</a></li>
+                <li class="navbar-item"><a href="{% url 'about' %}" class="navbar-link">À propos</a></li>
+                <li class="navbar-item"><a href="{% url 'contact' %}" class="navbar-link">Contact</a></li>
+            </ul>
+            <div class="navbar-icons">
+                <a href="#" class="navbar-icon" aria-label="Recherche"><i class="fas fa-search"></i></a>
+                <a href="#" class="navbar-icon" id="user-icon" aria-label="Utilisateur"><i class="fas fa-user"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="list" id="sidebar">
+        <div class="logo">
+            <a href="#" class="navbar-logo">UniColoc</a>
+        </div>
+        <div class="choices">
+            {% if user.is_authenticated %}
+            {% if user.role == 'admin' %}
+            <a href="{% url 'manageusers' %}">Manage Users</a>
+            <a href="{% url 'message_list' %}">Support</a>
+                  {% elif  user.role == 'moderateur' %}
+                  <a href="{% url 'info' %}">Infos Personnelles</a>
+                    {% else %}
+                <!-- Show notifications only for authenticated users without 'admin' or 'moderateur' roles -->
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'profile_update' %}">Infos Personnelles</a>
+                <a href="{% url 'change_password' %}">Renitialiser mot de passe</a>
+                <a href="{% url 'ajouter_annonce' %}">Ajouter une Annonce</a>
+                <a href="{% url 'mesannonces' %}">Mes Annonces</a>
+                <a href="{% url 'favoris' %}">Favoris</a>
+                {% endif %}
+                <a href="{% url 'logout' %}">Déconnexion</a>
+                {% else %}
+                <a href="{% url 'login' %}">Se Connecter</a>
+            {% endif %}
+
+        </div>
+        <button id="trash">X</button>
+    </div>
+    
+    <script >
+        
+        let sidebar = document.querySelector('.list');
+    let btn = document.querySelector('#trash');
+    let user = document.querySelector('#user-icon');
+
+    user.addEventListener('click', (e) => {
+        e.preventDefault();
+        sidebar.classList.add('active'); // Ajoute la classe active pour déplacer la sidebar
+    });
+
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        sidebar.classList.remove('active'); // Retire la classe active pour masquer la sidebar
+    });
+    </script>
+   
+
+
+
+
+
+
+
+
+
+
+
+
+   <style>
+   
+</style>
+
+
+
+
+
+

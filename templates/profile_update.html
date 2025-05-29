@@ -1,0 +1,251 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+    
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home/sidebarparts/profile_update.css' %}">
+<div class="profile-update-container">
+    <div class="profile-header">
+        <h2>Modifier votre profil</h2>
+    </div>
+    <div class="profile-body">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="post" action="{% url 'profile_update' %}" id="profileForm">
+            {% csrf_token %}
+            
+            <div class="form-sections">
+                <!-- Section informations personnelles -->
+                <div class="form-section">
+                    <h3 class="section-title">Informations personnelles</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_username">Nom d'utilisateur</label>
+                            <input type="text" name="username" 
+                                value="{{ form.username.value|default:'' }}" 
+                                required id="id_username" class="form-control">
+                            {% if form.username.errors %}
+                                <div class="error-messages">
+                                    {% for error in form.username.errors %}
+                                        <span class="error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_email">Email</label>
+                            <input type="email" name="email" 
+                                value="{{ form.email.value|default:'' }}" 
+                                required id="id_email" class="form-control">
+                            {% if form.email.errors %}
+                                <div class="error-messages">
+                                    {% for error in form.email.errors %}
+                                        <span class="error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_date_naissance">Date de naissance</label>
+                            <input type="date" name="date_naissance" 
+                                value="{{ form.date_naissance.value|date:'Y-m-d'|default:'' }}" 
+                                id="id_date_naissance" class="form-control">
+                            {% if form.date_naissance.errors %}
+                                <div class="error-messages">
+                                    {% for error in form.date_naissance.errors %}
+                                        <span class="error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="id_telephone">Téléphone</label>
+                            <input type="tel" name="telephone" 
+                                value="{{ form.telephone.value|default:'' }}" 
+                                id="id_telephone" class="form-control">
+                            {% if form.telephone.errors %}
+                                <div class="error-messages">
+                                    {% for error in form.telephone.errors %}
+                                        <span class="error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section statut et informations professionnelles -->
+                <div class="form-section">
+                    <h3 class="section-title">Statut et informations professionnelles</h3>
+                    
+                    <div class="form-group">
+                        <label for="id_statut">Statut</label>
+                        <select name="statut" id="id_statut" class="form-control">
+                            <option value="Etudiant" {% if form.statut.value == 'Etudiant' %}selected{% endif %}>Étudiant</option>
+                            <option value="Proprietaire" {% if form.statut.value == 'Proprietaire' %}selected{% endif %}>Propriétaire</option>
+                        </select>
+                        {% if form.statut.errors %}
+                            <div class="error-messages">
+                                {% for error in form.statut.errors %}
+                                    <span class="error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="conditional-fields">
+                        <div class="form-group" id="ecole-group">
+                            <label for="id_ecole">École</label>
+                            <input type="text" name="ecole" 
+                                value="{{ form.ecole.value|default:'' }}" 
+                                id="id_ecole" class="form-control">
+                            {% if form.ecole.errors %}
+                                <div class="error-messages">
+                                    {% for error in form.ecole.errors %}
+                                        <span class="error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group" id="profession-group">
+                            <label for="id_profession">Profession</label>
+                            <input type="text" name="profession" 
+                                value="{{ form.profession.value|default:'' }}" 
+                                id="id_profession" class="form-control">
+                            {% if form.profession.errors %}
+                                <div class="error-messages">
+                                    {% for error in form.profession.errors %}
+                                        <span class="error">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="id_ville">Ville</label>
+                        <input type="text" name="ville" 
+                            value="{{ form.ville.value|default:'' }}" 
+                            id="id_ville" class="form-control">
+                        {% if form.ville.errors %}
+                            <div class="error-messages">
+                                {% for error in form.ville.errors %}
+                                    <span class="error">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" name="update_info" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+                <a href="{% url 'home' %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const statutSelect = document.getElementById('id_statut');
+        const ecoleGroup = document.getElementById('ecole-group');
+        const professionGroup = document.getElementById('profession-group');
+        
+        // Fonction pour afficher/masquer les champs selon le statut
+        function toggleFields() {
+            const statut = statutSelect.value;
+            
+            if (statut === 'Etudiant') {
+                ecoleGroup.style.display = 'block';
+                professionGroup.style.display = 'none';
+                // Réinitialiser le champ profession
+                document.getElementById('id_profession').value = '';
+            } else {
+                ecoleGroup.style.display = 'none';
+                professionGroup.style.display = 'block';
+                // Réinitialiser le champ école
+                document.getElementById('id_ecole').value = '';
+            }
+        }
+        
+        // Initialiser les champs au chargement
+        toggleFields();
+        
+        // Écouter les changements de statut
+        statutSelect.addEventListener('change', toggleFields);
+        
+        // Validation de formulaire côté client
+        const profileForm = document.getElementById('profileForm');
+        
+        profileForm.addEventListener('submit', (e) => {
+            let isValid = true;
+            
+            // Valider l'email
+            const emailInput = document.getElementById('id_email');
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailPattern.test(emailInput.value)) {
+                const errorMsg = document.createElement('div');
+                errorMsg.className = 'error-messages';
+                errorMsg.innerHTML = '<span class="error">Veuillez entrer une adresse email valide</span>';
+                
+                // Supprimer les messages d'erreur précédents
+                const existingError = emailInput.parentNode.querySelector('.error-messages');
+                if (existingError) {
+                    existingError.remove();
+                }
+                
+                emailInput.parentNode.appendChild(errorMsg);
+                emailInput.focus();
+                isValid = false;
+            }
+            
+            // Valider le téléphone (format français)
+            const telInput = document.getElementById('id_telephone');
+            if (telInput.value) {
+                const telPattern = /^(?:(?:\+|00)33|0)\s*[1-9](?:[\s.-]*\d{2}){4}$/;
+                
+                if (!telPattern.test(telInput.value)) {
+                    const errorMsg = document.createElement('div');
+                    errorMsg.className = 'error-messages';
+                    errorMsg.innerHTML = '<span class="error">Veuillez entrer un numéro de téléphone valide</span>';
+                    
+                    // Supprimer les messages d'erreur précédents
+                    const existingError = telInput.parentNode.querySelector('.error-messages');
+                    if (existingError) {
+                        existingError.remove();
+                    }
+                    
+                    telInput.parentNode.appendChild(errorMsg);
+                    if (isValid) {
+                        telInput.focus();
+                    }
+                    isValid = false;
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock content %}

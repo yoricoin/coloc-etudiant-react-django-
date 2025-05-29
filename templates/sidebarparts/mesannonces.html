@@ -1,0 +1,141 @@
+{% extends 'parts/main.html' %} 
+{% load static %}  
+
+{% block content %}
+<main>
+    <link rel="stylesheet" href="{% static 'css/home/sidebarparts/mesannonces.css' %}">
+    {% if messages %}
+    <div class="success-message" id="success-message">
+        {% for message in messages %}
+            {{ message }}
+        {% endfor %}
+    </div>
+{% endif %}
+    <div class="mes-annonces-container">
+        <div class="page-header">
+            <h1>Mes annonces</h1>
+            <a href="{% url 'ajouter_annonce' %}" class="btn-ajouter">
+                <span class="btn-icon">+</span>
+                <span>Ajouter une annonce</span>
+            </a>
+        </div>
+
+        {% if annonces %}
+            <div class="annonces-grid">
+                {% for annonce in annonces %}
+                    <div class="annonce-card">
+                        <div class="annonce-image">
+                            {% if annonce.images.first %}
+                                <img src="{{ annonce.images.first.image.url }}" alt="{{ annonce.titre }}">
+                            {% else %}
+                                <div class="no-image">Aucune image</div>
+                            {% endif %}
+                        </div>
+                        <div class="annonce-content">
+                            <h3 class="annonce-titre">{{ annonce.titre }}</h3>
+                            <p class="annonce-prix">{{ annonce.prix }} dh</p>
+                            <p class="annonce-adresse">{{ annonce.adresse }}</p>
+                            <p class="annonce-date">Publiée le {{ annonce.date_publication|date:"d/m/Y" }}</p>
+                        </div>
+                        <div class="annonce-actions">
+                            <a href="{% url 'voirannonce' annonce.id %}" class="btn-voir">Voir</a>
+                            <a href="{% url 'modifier_annonce' annonce.id %}"
+                            class="bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 px-5 py-2 rounded-lg transition-all flex items-center shadow-sm hover:shadow-md">
+                            <i class="fas fa-pencil-alt mr-2 text-sm"></i> Modifier
+                         </a>
+                         
+                            <a href="{% url 'supprimer_annonce' annonce.id %}" 
+                            class="bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 px-5 py-2 rounded-lg transition-all flex items-center shadow-sm hover:shadow-md"
+                            onclick="return confirm('Êtes-vous sûr de vouloir supprimer définitivement cette annonce ?');">
+                            <i class="fas fa-trash-alt mr-2 text-sm"></i> Supprimer
+                         </a>
+                           
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-annonces">
+                <div class="no-annonces-icon">📝</div>
+                <h2>Vous n'avez pas encore publié d'annonces</h2>
+                <p>Cliquez sur le bouton "Ajouter une annonce" pour commencer à publier vos annonces.</p>
+                <a href="{% url 'ajouter_annonce' %}" class="btn-ajouter-large">Créer ma première annonce</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    
+</main>
+
+    <script>
+    // Afficher le message de succès et le masquer après 2 secondes
+    var successMessage = document.getElementById('success-message');
+    if (successMessage) {
+        successMessage.classList.add('show'); // Afficher le message
+        setTimeout(function() {
+            successMessage.classList.remove('show'); // Masquer le message après 2 secondes
+        }, 2000);
+    }
+
+</script>
+<style>
+:root {
+    --primary-color: #6c63ff;    /* Violet/bleu doux */
+    --secondary-color: #4d44db;  /* Violet plus foncé */
+    --primary-light: #e6e4ff;    /* Version claire de la couleur primaire */
+    --success-color: #60a5fa;    /* Couleur pour les messages de succès */
+}
+
+/* Styles pour le message de succès */
+#success-message {
+    background-color: rgba(240, 249, 255, 0.95);
+    color: var(--primary-color);
+    border-left: 3px solid var(--success-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    margin: 0;
+    
+    /* Positionnement en bas à droite */
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+    min-width: 250px;
+    max-width: 350px;
+    
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    
+    /* Animation */
+    animation: slideUp 0.3s ease-out, fadeOut 0.5s ease-out 1.5s forwards;
+}
+
+#success-message::before {
+    content: '\f058';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+    color: var(--success-color);
+}
+
+/* Animation pour faire apparaître puis disparaître le message */
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  10%, 90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+</style>
+{% endblock %}

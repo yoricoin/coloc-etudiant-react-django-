@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+    /* Variables de couleur */
+    :root {
+        --primary-color: #6c63ff;    /* Violet/bleu doux */
+        --secondary-color: #4d44db;  /* Violet plus foncé */
+        --accent-color: #ff6584;     /* Rose pour les accents */
+        --light-color: #f8f9fa;      /* Fond clair */
+        --dark-color: #343a40;       /* Texte foncé */
+        --success-color: #28a745;    /* Vert pour les actions positives */
+        --warning-color: #ffc107;    /* Jaune pour les avertissements */
+        --danger-color: #dc3545;     /* Rouge pour les suppressions */
+        --gray-light: #e9ecef;       /* Gris clair */
+        --gray: #adb5bd;             /* Gris moyen */
+    }
+
+    /* Style général */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Conteneur principal */
+    .mes-annonces-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+
+    /* En-tête de la page */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--gray-light);
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--dark-color);
+    }
+
+    /* Bouton Ajouter une annonce */
+    .btn-ajouter {
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        text-decoration: none;
+        padding: 0.7rem 1.2rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-ajouter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-ajouter .btn-icon {
+        font-size: 1.2rem;
+        margin-right: 0.5rem;
+    }
+
+    /* Grille d'annonces */
+    .annonces-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    /* Carte d'annonce */
+    .annonce-card {
+        background-color: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .annonce-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Image de l'annonce */
+    .annonce-image {
+        height: 200px;
+        background-color: var(--gray-light);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .annonce-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .annonce-card:hover .annonce-image img {
+        transform: scale(1.05);
+    }
+
+    .no-image {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--gray);
+        font-style: italic;
+    }
+
+    /* Contenu de l'annonce */
+    .annonce-content {
+        padding: 1.2rem;
+    }
+
+    .annonce-titre {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .annonce-prix {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 0.5rem;
+    }
+
+    .annonce-adresse {
+        font-size: 0.9rem;
+        color: var(--gray);
+        margin-bottom: 0.5rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .annonce-date {
+        font-size: 0.8rem;
+        color: var(--gray);
+    }
+
+    /* Actions sur l'annonce */
+    .annonce-actions {
+        display: flex;
+        border-top: 1px solid var(--gray-light);
+        padding: 0.8rem 1.2rem;
+        justify-content: space-between;
+    }
+
+    .annonce-actions a {
+        text-decoration: none;
+        padding: 0.5rem 0.8rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-voir {
+        color: var(--dark-color);
+        background-color: var(--light-color);
+    }
+
+    .btn-voir:hover {
+        background-color: var(--gray-light);
+    }
+
+    .btn-modifier {
+        color: white;
+        background-color: var(--warning-color);
+    }
+
+    .btn-modifier:hover {
+        background-color: #e0a800;
+    }
+
+    .btn-supprimer {
+        color: white;
+        background-color: var(--danger-color);
+    }
+
+    .btn-supprimer:hover {
+        background-color: #bd2130;
+    }
+
+    /* Message lorsqu'aucune annonce n'est disponible */
+    .no-annonces {
+        text-align: center;
+        padding: 4rem 2rem;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .no-annonces-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: var(--gray);
+    }
+
+    .no-annonces h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--dark-color);
+        margin-bottom: 1rem;
+    }
+
+    .no-annonces p {
+        color: var(--gray);
+        margin-bottom: 2rem;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn-ajouter-large {
+        display: inline-block;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        text-decoration: none;
+        padding: 1rem 2rem;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+    }
+
+    .btn-ajouter-large:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(108, 99, 255, 0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .annonces-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .annonce-actions {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .annonce-actions a {
+            flex: 1;
+            text-align: center;
+        }
+    }

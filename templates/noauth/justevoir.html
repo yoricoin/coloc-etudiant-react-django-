@@ -1,0 +1,418 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+
+{% block content %}
+
+<title>Annonce Détail</title>
+{% if messages %}
+            <div class="bg-green-200 text-green-800 p-4 rounded-lg mb-4" id="success-message">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="{% static 'css/home/annonce/voir.css' %}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+<body class="bg-gray-100">
+    <div class="container mx-auto p-4 max-w-4xl">
+        <!-- Fil d'Ariane -->
+        <nav class="text-sm text-gray-500 mb-4">
+            <a href="{% url 'home' %}" class="hover:text-blue-500">Accueil</a> >  
+            <span class="font-medium">{{ annonce.titre }}</span>
+        </nav>
+        
+        <!-- Image principale -->
+        <div class="main-image-container shadow mb-4">
+            <img id="main-image" 
+                 src="{% if annonce.images.all %}{{ annonce.images.first.image.url }}{% else %}{% static 'images/default-property.jpg' %}{% endif %}" 
+                 alt="{{ annonce.titre }}" 
+                 class="main-image">
+        </div>
+
+        <!-- Galerie de miniatures -->
+        <div class="flex space-x-2 overflow-x-auto pb-2 mb-6 no-scrollbar">
+            {% if annonce.images.all %}
+                {% for image in annonce.images.all %}
+                    <div class="thumbnail-container border-gray-200 {% if forloop.first %}border-blue-500 active-thumbnail{% endif %}">
+                        <img src="{{ image.image.url }}" 
+                             alt="Miniature {{ forloop.counter }}" 
+                             class="thumbnail-image"
+                             data-full-image="{{ image.image.url }}">
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="thumbnail-container border-gray-200">
+                    <img src="{% static 'images/default-thumbnail.jpg' %}" 
+                         alt="Aucune image" 
+                         class="thumbnail-image">
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Détails de l'annonce -->
+        <div class="bg-white p-6 rounded-xl shadow-md mb-6">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-800 mb-1">{{ annonce.titre }}</h1>
+                    <p class="text-gray-600 mb-2">
+                        <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i> 
+                        {{ annonce.adresse }}
+                    </p>
+                </div>
+                <p class="text-blue-600 text-2xl font-bold whitespace-nowrap">{{ annonce.prix }} DH/mois</p>
+            </div>
+            
+            <!-- Description -->
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Description</h2>
+                <p class="text-gray-600 leading-relaxed">{{ annonce.description }}</p>
+            </div>
+            
+            <!-- Carte OpenStreetMap avec Leaflet -->
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Localisation</h2>
+                <div id="map" class="w-full h-64 rounded-lg shadow-sm"></div>
+            </div>
+            
+            <!-- Caractéristiques principales -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                <div class="bg-blue-50 p-3 rounded-lg feature-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-ruler-combined text-blue-500 mr-2"></i>
+                        <div>
+                            <p class="text-xs text-gray-500">Surface</p>
+                            <p class="text-lg font-semibold">{{ annonce.surface }} m²</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 p-3 rounded-lg feature-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-bed text-blue-500 mr-2"></i>
+                        <div>
+                            <p class="text-xs text-gray-500">Chambres</p>
+                            <p class="text-lg font-semibold">{{ annonce.chambre }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 p-3 rounded-lg feature-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-layer-group text-blue-500 mr-2"></i>
+                        <div>
+                            <p class="text-xs text-gray-500">Étage</p>
+                            <p class="text-lg font-semibold">{{ annonce.etage }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 p-3 rounded-lg feature-card">
+                    <div class="flex items-center">
+                        <i class="fas fa-calendar-alt text-blue-500 mr-2"></i>
+                        <div>
+                            <p class="text-xs text-gray-500">Disponible</p>
+                            <p class="text-lg font-semibold">{{ annonce.date_publication }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Options -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                <div class="flex items-center bg-blue-50 p-3 rounded-lg feature-card">
+                    <input type="checkbox" id="parking" {% if annonce.parking %}checked{% endif %} disabled class="h-5 w-5 text-blue-600 mr-2">
+                    <label for="parking" class="text-gray-700">Parking</label>
+                </div>
+                
+                <div class="flex items-center bg-blue-50 p-3 rounded-lg feature-card">
+                    <input type="checkbox" id="wifi" {% if annonce.wifi %}checked{% endif %} disabled class="h-5 w-5 text-blue-600 mr-2">
+                    <label for="wifi" class="text-gray-700">Wifi</label>
+                </div>
+                
+                <div class="flex items-center bg-blue-50 p-3 rounded-lg feature-card">
+                    <input type="checkbox" id="fumeur" {% if annonce.fumeur %}checked{% endif %} disabled class="h-5 w-5 text-blue-600 mr-2">
+                    <label for="fumeur" class="text-gray-700">Fumeur</label>
+                </div>
+                
+                <div class="flex items-center bg-blue-50 p-3 rounded-lg feature-card">
+                    <input type="checkbox" id="animaux" {% if annonce.animaux %}checked{% endif %} disabled class="h-5 w-5 text-blue-600 mr-2">
+                    <label for="animaux" class="text-gray-700">Animaux</label>
+                </div>
+            </div>
+            {% if request.user != annonce.user %}
+            <!-- Contact -->
+              
+    <div class="bg-blue-50 p-4 rounded-lg mb-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-3">Contacter le propriétaire</h3>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-4">
+        <!-- Bouton WhatsApp -->
+        <a href="https://wa.me/{{annonce.utilisateur.telephone}}?text=Je%20suis%20intéressé%20par%20votre%20annonce%20'{{ annonce.titre|urlencode }}'" 
+           target="_blank"
+           class="inline-flex items-center justify-center mb-2 sm:mb-0 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition-colors w-full sm:w-auto">
+            <i class="fab fa-whatsapp text-xl mr-2"></i>
+            <span>Envoyer un message WhatsApp</span>
+        </a>
+        
+
+        
+        <!-- Bouton demande de visite - correctement aligné -->
+        {% if  request.user.statut == 'Etudiant'  and annonce.disponibilite  %}
+        <a href="{% url 'envoyer_demande' annonce.id %}" 
+                   class="bg-blue-500 text-white hover:bg-blue-600 px-6 py-2.5 rounded-lg transition-all duration-300 shadow-sm flex items-center font-medium">
+                    <i class="fas fa-calendar-check mr-2"></i> Envoyer une demande de visite
+                </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+            
+            <!-- Actions (seulement pour le propriétaire ou admin) -->
+            {% if request.user.is_authenticated  %}
+            {% if request.user == annonce.user or request.user.role == 'admin' or request.user.role == 'moderateur'  %}
+            <div class="flex flex-wrap gap-4 mt-6">
+                <!-- Bouton Modifier - Style amélioré -->
+                <a href="{% url 'modannonce' annonce.id %}"
+                   class="bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 px-5 py-2 rounded-lg transition-all flex items-center shadow-sm hover:shadow-md">
+                   <i class="fas fa-pencil-alt mr-2 text-sm"></i> Modifier
+                </a>
+                
+                <!-- Bouton Supprimer - Avec confirmation JS -->
+                <a href="{% url 'supprimer_annonce' annonce.id %}" 
+                   class="bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 px-5 py-2 rounded-lg transition-all flex items-center shadow-sm hover:shadow-md"
+                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer définitivement cette annonce ?');">
+                   <i class="fas fa-trash-alt mr-2 text-sm"></i> Supprimer
+                </a>
+                    {% if not annonce.disponibilite %}
+    {% if annonce.chambre_initiale > 1 %}
+        <a href="{% url 'rendre_disponible' annonce_id=annonce.id %}?mode=une" 
+           class="bg-green-500 text-white px-6 py-2.5 rounded-lg">
+            Rendre 1 chambre disponible
+        </a>
+        <a href="{% url 'rendre_disponible' annonce_id=annonce.id %}?mode=toutes" 
+           class="bg-blue-500 text-white px-6 py-2.5 rounded-lg">
+            Rendre toutes les chambres disponibles
+        </a>
+    {% else %}
+        <!-- Si une seule chambre initiale -->
+        <a href="{% url 'rendre_disponible' annonce_id=annonce.id %}?mode=une" 
+           class="bg-green-500 text-white px-6 py-2.5 rounded-lg">
+            Rendre disponible
+        </a>
+    {% endif %}
+{% endif %}
+            {% endif %}
+
+
+            {% endif %}
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- Script pour la galerie d'images -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mainImage = document.getElementById('main-image');
+            const thumbnails = document.querySelectorAll('.thumbnail-image');
+            const thumbnailContainers = document.querySelectorAll('.thumbnail-container');
+            
+            thumbnails.forEach((thumb, index) => {
+                thumb.addEventListener('click', function() {
+                    // Animation de fondu
+                    mainImage.style.opacity = '0';
+                    setTimeout(() => {
+                        mainImage.src = this.dataset.fullImage;
+                        mainImage.style.opacity = '1';
+                    }, 150);
+                    
+                    // Mise à jour des bordures
+                    thumbnailContainers.forEach(container => {
+                        container.classList.remove('border-blue-500', 'active-thumbnail');
+                        container.classList.add('border-gray-200');
+                    });
+                    
+                    this.parentElement.classList.add('border-blue-500', 'active-thumbnail');
+                    this.parentElement.classList.remove('border-gray-200');
+                });
+            });
+        });
+    </script>
+    
+    <!-- Script Leaflet.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser la carte
+            var map = L.map('map').setView([31.7917, -7.0926], 5); // Centré sur le Maroc par défaut
+            
+            // Ajouter les tuiles OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Récupérer l'adresse
+            var address = "{{ annonce.adresse }}";
+            
+            // Utiliser le service de géocodage Nominatim pour obtenir les coordonnées
+            fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(address))
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        // Extraire les coordonnées
+                        var lat = parseFloat(data[0].lat);
+                        var lon = parseFloat(data[0].lon);
+                        
+                        // Centrer la carte sur les coordonnées
+                        map.setView([lat, lon], 15);
+                        
+                        // Ajouter un marqueur
+                        var marker = L.marker([lat, lon]).addTo(map);
+                        
+                        // Ajouter une popup au marqueur
+                        marker.bindPopup(`
+                            <div style="text-align: center; padding: 5px;">
+                                <strong>{{ annonce.titre }}</strong><br>
+                                <span>{{ annonce.prix }} DH/mois</span>
+                            </div>
+                        `).openPopup();
+                    } else {
+                        // En cas d'erreur de géocodage
+                        document.getElementById('map').innerHTML = '<div class="flex items-center justify-center h-full bg-gray-100 rounded-lg"><p class="text-gray-500">Impossible de localiser cette adresse</p></div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur de géocodage:', error);
+                    document.getElementById('map').innerHTML = '<div class="flex items-center justify-center h-full bg-gray-100 rounded-lg"><p class="text-gray-500">Erreur lors du chargement de la carte</p></div>';
+                });
+        });
+    </script>
+</body>
+<style>
+    .main-image-container {
+        height: 500px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background: #f3f4f6;
+    }
+
+    .main-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        transition: opacity 0.3s ease;
+    }
+
+    .thumbnail-container {
+        width: 180px;
+        height: 120px;
+        flex-shrink: 0;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        border-width: 2px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .thumbnail-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .active-thumbnail {
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .feature-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    #map {
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+        z-index: 1;
+    }
+    
+    #map:hover {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+
+
+
+
+    :root {
+    --primary-color: #6c63ff;    /* Violet/bleu doux */
+    --secondary-color: #4d44db;  /* Violet plus foncé */
+    --primary-light: #e6e4ff;    /* Version claire de la couleur primaire */
+    --success-color: #60a5fa;    /* Couleur pour les messages de succès */
+}
+
+/* Styles pour le message de succès */
+#success-message {
+    background-color: rgba(240, 249, 255, 0.95);
+    color: var(--primary-color);
+    border-left: 3px solid var(--success-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    margin: 0;
+    
+    /* Positionnement en bas à droite */
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+    min-width: 250px;
+    max-width: 350px;
+    
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    
+    /* Animation */
+    animation: slideUp 0.3s ease-out, fadeOut 0.5s ease-out 1.5s forwards;
+}
+
+#success-message::before {
+    content: '\f058';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+    color: var(--success-color);
+}
+</style>
+        <script>
+        setTimeout(function() {
+            const msg = document.getElementById("success-message");
+            if (msg) {
+                msg.style.display = "none";
+            }
+        }, 3000); // 3000 millisecondes = 3 secondes
+    </script>
+
+{% endblock %}

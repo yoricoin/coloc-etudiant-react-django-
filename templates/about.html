@@ -1,0 +1,80 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+{% block content %}
+
+
+
+
+<title>À Propos - UniColoc</title>
+    <!-- Lien pour les icônes Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/home/about.css' %}">
+    <style>
+   
+    </style>
+
+    <section class="about-section">
+        <div class="about-header">
+            <h1>À Propos d'UniColoc</h1>
+            <p>Notre mission est de révolutionner la façon dont les jeunes trouvent et partagent des espaces de vie, en créant des connexions significatives et des expériences de cohabitation exceptionnelles.</p>
+        </div>
+
+        <div class="about-content">
+            <div class="about-text">
+                <h2>Notre Histoire</h2>
+                <p>Fondée en 2022, UniColoc est née de la conviction que la cohabitation peut être bien plus qu'un simple partage de loyer. Nous avons créé une plateforme qui va au-delà des algorithmes de recherche traditionnels, en mettant l'accent sur la compatibilité, le respect mutuel et la création de communautés.</p>
+                <p>Notre équipe de passionnés travaille sans relâche pour transformer l'expérience de la colocation, en rendant le processus de recherche de logement plus humain, plus simple et plus enrichissant.</p>
+            </div>
+            <div class="about-image">
+                <img src="{% static 'image/killua.jpg' %}" alt="Drari dyawlna">
+                
+            </div>
+        </div>
+
+        <div class="values-section">
+            <div class="value-card">
+                <i class="fas fa-heart"></i>
+                <h3>Inclusivité</h3>
+                <p>Nous croyons en un espace où chacun se sent accueilli et respecté, indépendamment de son origine, de son identité ou de son parcours.</p>
+            </div>
+            <div class="value-card">
+                <i class="fas fa-users"></i>
+                <h3>Communauté</h3>
+                <p>Plus qu'un service, nous construisons des communautés où les colocataires deviennent des amis et des soutiens mutuels.</p>
+            </div>
+            <div class="value-card">
+                <i class="fas fa-lock"></i>
+                <h3>Transparence</h3>
+                <p>Nous nous engageons à offrir une plateforme honnête, sécurisée et claire, où la confiance est notre priorité.</p>
+            </div>
+        </div>
+
+        <div class="team-section">
+            <h2>Notre Équipe</h2>
+            <p>Les visionnaires derrière UniColoc</p>
+            <div class="team-members">
+                <div class="team-member">
+                    <img src="{% static 'image/taha.jpeg' %}" alt="Akajjaj Taha">
+                    <h4>Akajjaj Taha </h4>
+                    <p>Fondateur & CEO</p>
+                </div>
+                <div class="team-member">
+                    <img src="{% static 'image/abdellah.jpeg' %}" alt="Abdellah ">
+                    <h4>Elberdai Abdellah </h4>
+                    <p>Directeur Technique</p>
+                </div>
+                <div class="team-member">
+                    <img src="{% static 'image/taha.jpeg' %}" alt="Alae &Haythame">
+                    <h4>Endromatique Haythame&Alae</h4>
+                    <p>Responsables Communauté</p>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}
+
+
+
+<style>
+  
+</style>

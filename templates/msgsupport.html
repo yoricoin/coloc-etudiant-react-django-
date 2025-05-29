@@ -1,0 +1,121 @@
+{% extends 'parts/main.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>Messages des visiteurs</h1>
+    
+    {% if django_messages %}
+    <div class="alert-container">
+        {% for message in django_messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <table class="message-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for msg in messages %}
+            <tr class="{% if msg.lu %}message-lu{% else %}message-non-lu{% endif %}">
+                <td>{{ msg.date_envoye|date:"d/m/Y H:i" }}</td>
+                <td>{{ msg.nom }}</td>
+                <td><a href="mailto:{{ msg.email }}">{{ msg.email }}</a></td>
+                <td>{{ msg.message|truncatechars:50 }}</td>
+                <td>
+                    <form method="POST" action="{% url 'delete_message' msg.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce message ?');">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">Aucun message reçu</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .message-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    .message-table th, .message-table td {
+        padding: 12px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+    .message-table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+    .message-non-lu {
+        background-color: #fff8e1;
+        font-weight: bold;
+    }
+    .message-lu {
+        background-color: #f9f9f9;
+    }
+    .btn-delete {
+        background-color: #f44336;
+        color: white;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn-delete:hover {
+        background-color: #d32f2f;
+    }
+    .alert-container {
+        margin-bottom: 20px;
+    }
+    .alert {
+        padding: 10px 15px;
+        border-radius: 4px;
+        margin-bottom: 10px;
+    }
+    .alert-success {
+        background-color: #dff0d8;
+        color: #3c763d;
+    }
+    .alert-error {
+        background-color: #f2dede;
+        color: #a94442;
+    }
+    
+</style>
+
+<!-- Ajoutez Font Awesome dans votre base.html ou ici -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+ footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #f1f1f1;
+  padding: 20px;
+}
+</style>
+
+{% endblock %}

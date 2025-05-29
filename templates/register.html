@@ -1,0 +1,107 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/home/auth/register.css' %}">
+    <title>Inscription</title>
+</head>
+<body>
+    <div class="register-wrapper">
+        <div class="register-container">
+            <h1 class="register-title">Inscription</h1>
+            <form method="post" class="register-form" > 
+                {% csrf_token %}
+                
+                <!-- Nom d'utilisateur -->
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Nom d'utilisateur</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="error-message">{{ form.username.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">Adresse email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="error-message">{{ form.email.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Mot de passe -->
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}">Mot de passe</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="error-message">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Date de naissance -->
+                <div class="form-group">
+                    <label for="{{ form.date_naissance.id_for_label }}">Date de naissance</label>
+                    {{ form.date_naissance }}
+                    {% if form.date_naissance.errors %}
+                        <div class="error-message">{{ form.date_naissance.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Statut -->
+                <div class="form-group">
+                    <label for="{{ form.statut.id_for_label }}">Statut</label>
+                    {{ form.statut }}
+                    {% if form.statut.errors %}
+                        <div class="error-message">{{ form.statut.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Profession -->
+                <div class="form-group">
+                    <label for="{{ form.profession.id_for_label }}">Profession</label>
+                    {{ form.profession }}
+                    {% if form.profession.errors %}
+                        <div class="error-message">{{ form.profession.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Ville -->
+                <div class="form-group">
+                    <label for="{{ form.ville.id_for_label }}">Ville</label>
+                    {{ form.ville }}
+                    {% if form.ville.errors %}
+                        <div class="error-message">{{ form.ville.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- École -->
+                <div class="form-group">
+                    <label for="{{ form.ecole.id_for_label }}">École</label>
+                    {{ form.ecole }}
+                    {% if form.ecole.errors %}
+                        <div class="error-message">{{ form.ecole.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Téléphone -->
+                <div class="form-group">
+                    <label for="{{ form.telephone.id_for_label }}">Téléphone</label>
+                    {{ form.telephone }}
+                    {% if form.telephone.errors %}
+                        <div class="error-message">{{ form.telephone.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="register-button">S'inscrire</button>
+            </form>
+            <div class="register-footer">
+                <p>Déjà un compte ? <a href="{% url 'login' %}" class="register-link">Connectez-vous</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

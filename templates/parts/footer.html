@@ -1,0 +1,63 @@
+{% load static %}
+
+    <!-- Lien pour les icônes Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/parts/footer.css' %}">
+  
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-column">
+                <a href="#" class="footer-logo">UniColoc</a>
+                <p>Votre plateforme de cohabitation moderne et intuitive. Connectez-vous, partagez et vivez ensemble.</p>
+                <div class="footer-social">
+                    <a href="#" class="footer-social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="footer-social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="footer-social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="footer-social-icon"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-column">
+                <h3 class="footer-title">Liens Rapides</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'home' %}">Accueil</a></li>
+                    <li><a href="{% url 'services' %}">Services</a></li>
+                    <li><a href="#">Portfolio</a></li>
+                    <li><a href="{% url 'about' %}">À propos</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3 class="footer-title">Services</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Recherche de Colocation</a></li>
+                    <li><a href="#">Gestion Immobilière</a></li>
+                    <li><a href="#">Mise en Relation</a></li>
+                    <li><a href="#">Contrats Intelligents</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3 class="footer-title">Contactez-nous</h3>
+                <ul class="footer-links">
+                    <li>📍 N16 Residence Tawhid Temara</li>
+                    <li>📞 06 82 73 01 97</li>
+                    <li>✉️ abdellahelberdai@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2024 UniColoc. Tous droits réservés.
+        </div>
+    </footer>
+</body>
+
+</html>
+
+
+<style>
+  
+
+</style>

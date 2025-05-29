@@ -1,0 +1,114 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+{% block content %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services UniColoc</title>
+    <link rel="stylesheet" href="{% static 'css/home/services.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+   
+
+    <div class="services-separator"></div>
+
+    <section class="services-header">
+        <h1>Nos Services</h1>
+        <p>Simplifiez votre recherche de colocation avec UniColoc</p>
+    </section>
+
+    <section class="services-grid">
+        <div class="service-card">
+            <i class="fas fa-search"></i>
+            <h3>Recherche de Logement</h3>
+            <p>Trouvez le logement parfait adapté à vos besoins étudiants.</p>
+        </div>
+        
+        <div class="service-card">
+            <i class="fas fa-users"></i>
+            <h3>Matching de Colocataires</h3>
+            <p>Découvrez des colocataires compatibles avec votre profil.</p>
+        </div>
+        
+        <div class="service-card">
+            <i class="fas fa-file-contract"></i>
+            <h3>Assistance Juridique</h3>
+            <p>Conseils et modèles de contrats de colocation.</p>
+        </div>
+        
+        <div class="service-card">
+            <i class="fas fa-comments"></i>
+            <h3>Communauté Étudiante</h3>
+            <p>Rejoignez un réseau de partage et d'entraide.</p>
+        </div>
+    </section>
+
+    <section class="how-it-works">
+        <h2>Comment ça marche ?</h2>
+        <div class="steps">
+            <div class="step">
+                <span>1</span>
+                <h4>Créez votre profil</h4>
+                <p>Renseignez vos préférences et informations personnelles.</p>
+            </div>
+            <div class="step">
+                <span>2</span>
+                <h4>Trouvez des matchs</h4>
+                <p>Découvrez des colocataires et logements compatibles.</p>
+            </div>
+            <div class="step">
+                <span>3</span>
+                <h4>Sécurisez votre logement</h4>
+                <p>Finalisez votre colocation en toute sérénité.</p>
+            </div>
+        </div>
+    </section>
+    <section class="testimonials">
+        <h2>Ils nous font confiance</h2>
+        <div class="testimonials-container">
+            <div class="testimonial">
+                <i class="fas fa-comment-alt"></i>
+                <p>"Grâce à UniColoc, j'ai trouvé bien plus qu'une colocation, j'ai trouvé une véritable famille. Le processus de matching a été incroyablement précis, et nous nous entendons parfaitement !"</p>
+                <div class="testimonial-author">
+                    
+                    <div>
+                        <strong>Omar okla</strong>
+                        <p>Étudiant en médecine</p>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="testimonial">
+                <i class="fas fa-comment-alt"></i>
+                <p>"L'assistance juridique proposée par UniColoc m'a été d'une aide précieuse. Toute la paperasse administrative qui me faisait peur au départ a été simplifiée grâce à leur accompagnement."</p>
+                <div class="testimonial-author">
+                    
+                    <div>
+                        <strong>Wassim Benladoul</strong>
+                        <p>Étudiant en droit</p>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="testimonial">
+                <i class="fas fa-comment-alt"></i>
+                <p>"Ce qui m'a le plus impressionné, c'est la qualité des logements proposés. Chaque annonce était exactement comme décrite, et le processus de visite était simple et transparent."</p>
+                <div class="testimonial-author">
+                    
+                    <div>
+                        <strong>Alae Lahbichi</strong>
+                        <p>Étudiant en ingénierie</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+
+ 
+</body>
+</html>
+    {% endblock content %}

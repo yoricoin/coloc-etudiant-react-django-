@@ -1,0 +1,221 @@
+/* Importation de la police Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+/* Variables de couleur */
+:root {
+    --primary-color: #6c63ff;    /* Violet/bleu doux */
+    --secondary-color: #4d44db;  /* Violet plus foncé */
+    --accent-color: #ff6584;     /* Rose pour les accents */
+    --light-color: #f8f9fa;      /* Fond clair */
+    --dark-color: #343a40;       /* Texte foncé */
+    --error-color: #dc3545;      /* Rouge pour les erreurs */
+}
+
+/* Style du formulaire principal */
+form {
+    display: flex;
+    flex-direction: column;
+    max-width: 600px;
+    margin: 2rem auto;
+    background-color: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Titre du formulaire */
+form::before {
+    content: "Ajouter une annonce";
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--dark-color);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+/* Conteneurs des champs */
+form div {
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+/* Labels */
+form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--dark-color);
+    font-size: 0.95rem;
+}
+
+/* Inputs et textarea */
+form input, 
+form textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+form input:focus, 
+form textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+}
+
+/* Style spécifique pour le textarea */
+form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* Style pour le champ de prix */
+input[type="number"] {
+    appearance: textfield;
+}
+
+/* Style pour le champ d'upload d'image */
+input[type="file"] {
+    padding: 0.6rem 0;
+    border: none;
+}
+
+/* Bouton de soumission */
+form button {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border: none;
+    padding: 0.9rem;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+}
+
+form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(108, 99, 255, 0.4);
+}
+
+form button:active {
+    transform: translateY(0);
+}
+
+/* Style des messages d'erreur */
+.error-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.5rem;
+    color: var(--error-color);
+    font-size: 0.85rem;
+}
+
+.error-list li {
+    padding-left: 0.5rem;
+    border-left: 2px solid var(--error-color);
+    margin-bottom: 0.3rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    form {
+        max-width: 100%;
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+    
+    form::before {
+        font-size: 1.5rem;
+    }
+}
+.image-upload-container {
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+/* Style pour masquer l'input file par défaut */
+.image-upload-container input[type="file"] {
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    position: absolute;
+    z-index: -1;
+}
+
+/* Style pour le label personnalisé qui remplace visuellement l'input */
+.image-upload-container label.file-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 200px;
+    background-color: #f8f9fa;
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+/* Icône d'upload */
+.image-upload-container label.file-label::before {
+    content: '\1F4F7';  /* Emoji appareil photo */
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+/* Texte du label */
+.image-upload-container label.file-label span {
+    font-weight: 500;
+    color: #666;
+}
+
+/* Style du label au survol */
+.image-upload-container label.file-label:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(108, 99, 255, 0.05);
+}
+
+/* Affichage du nom du fichier sélectionné */
+.file-name {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+    text-align: center;
+    display: none; /* Caché par défaut, affiché via JavaScript */
+}
+
+/* Prévisualisation de l'image */
+.image-preview {
+    max-width: 100%;
+    max-height: 250px;
+    border-radius: 6px;
+    margin-top: 1rem;
+    display: none; /* Caché par défaut, affiché via JavaScript */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Style pour l'animation de chargement */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+
+.uploading {
+    animation: pulse 1.5s infinite;
+}
+

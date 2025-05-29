@@ -1,0 +1,133 @@
+{% include 'parts/navbar.html' %}
+
+{% block content %}
+
+{% endblock content %}
+
+<!-- Chatbot Widget -->
+<div id="chatbot-unicoloc" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+    <!-- Bouton du chatbot -->
+    <div id="chatbot-btn" style="background-color: #6c63ff; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+      <i class="fas fa-comment-dots" style="font-size: 24px;"></i>
+    </div>
+    
+    <!-- Fenêtre du chatbot (cachée par défaut) -->
+    <div id="chatbot-window" style="display: none; width: 300px; height: 400px; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); flex-direction: column; overflow: hidden;">
+      <!-- En-tête -->
+      <div style="background: #6c63ff; color: white; padding: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 600;">Assistant UniColoc</span>
+        <button id="chatbot-close" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer;">×</button>
+      </div>
+      
+      <!-- Messages -->
+      <div id="chatbot-messages" style="flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;"></div>
+      
+      <!-- Input -->
+      <div style="padding: 10px; border-top: 1px solid #eee; display: flex;">
+        <input id="chatbot-input" type="text" placeholder="Écrivez votre message..." style="flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 20px; outline: none;">
+        <button id="chatbot-send" style="background: #6c63ff; color: white; border: none; border-radius: 20px; padding: 8px 15px; margin-left: 8px; cursor: pointer;">Envoyer</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const chatbotBtn = document.getElementById('chatbot-btn');
+    const chatbotWindow = document.getElementById('chatbot-window');
+    const chatbotClose = document.getElementById('chatbot-close');
+    const chatbotSend = document.getElementById('chatbot-send');
+    const chatbotInput = document.getElementById('chatbot-input');
+    const chatbotMessages = document.getElementById('chatbot-messages');
+    
+    // Ouvrir/fermer le chatbot
+    chatbotBtn.addEventListener('click', function() {
+      chatbotWindow.style.display = chatbotWindow.style.display === 'flex' ? 'none' : 'flex';
+    });
+    
+    chatbotClose.addEventListener('click', function() {
+      chatbotWindow.style.display = 'none';
+    });
+    
+    // Réponses prédéfinies pour UniColoc
+    const unicolocResponses = {
+      "hello": "Bonjour ! Je suis l'assistant UniColoc. Comment puis-je vous aider ? 😊",
+      "aide": "Je peux vous aider avec :\n- Trouver un colocataire\n- Gérer votre profil\n- Questions sur les locations\n- Problèmes techniques",
+      "profil": "Pour modifier votre profil :\n1. Allez dans 'Mon compte'\n2. Cliquez sur 'Modifier le profil'\n3. Sauvegardez les changements",
+      "coloc": "Pour trouver un colocataire :\n1. Allez dans 'Recherche'\n2. Appliquez des filtres\n3. Contactez les intéressés",
+      "contact": "Contactez le support :\nEmail: support@unicoloc.fr\nTél: 01 23 45 67 89",
+      "default": "Désolé, je n'ai pas compris. Voici ce que je peux faire :\n- Aide avec votre profil\n- Trouver une colocation\n- Questions fréquentes\n- Contactez le support"
+    };
+    
+    // Envoyer un message
+    function sendMessage() {
+      const message = chatbotInput.value.trim();
+      if (message) {
+        addMessage(message, 'user');
+        chatbotInput.value = '';
+        
+        // Réponse après un petit délai
+        setTimeout(() => {
+          const reply = getResponse(message.toLowerCase());
+          addMessage(reply, 'bot');
+        }, 800);
+      }
+    }
+    
+    // Gérer l'envoi
+    chatbotSend.addEventListener('click', sendMessage);
+    chatbotInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+    
+    // Ajouter un message à la conversation
+    function addMessage(text, sender) {
+      const messageDiv = document.createElement('div');
+      messageDiv.style.padding = '10px 15px';
+      messageDiv.style.borderRadius = '18px';
+      messageDiv.style.maxWidth = '80%';
+      messageDiv.style.wordBreak = 'break-word';
+      messageDiv.style.whiteSpace = 'pre-line'; // Pour conserver les sauts de ligne
+      
+      if (sender === 'user') {
+        messageDiv.style.background = '#6c63ff';
+        messageDiv.style.color = 'white';
+        messageDiv.style.marginLeft = 'auto';
+        messageDiv.style.borderBottomRightRadius = '5px';
+      } else {
+        messageDiv.style.background = '#f0f0f0';
+        messageDiv.style.color = '#333';
+        messageDiv.style.marginRight = 'auto';
+        messageDiv.style.borderBottomLeftRadius = '5px';
+      }
+      
+      messageDiv.textContent = text;
+      chatbotMessages.appendChild(messageDiv);
+      chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+    
+    // Obtenir une réponse adaptée à UniColoc
+    function getResponse(message) {
+      if (message.includes('bonjour') || message.includes('salut') || message.includes('hello')) {
+        return unicolocResponses["hello"];
+      } else if (message.includes('aide') || message.includes('help')) {
+        return unicolocResponses["aide"];
+      } else if (message.includes('profil') || message.includes('compte')) {
+        return unicolocResponses["profil"];
+      } else if (message.includes('coloc') || message.includes('recherche') || message.includes('trouver')) {
+        return unicolocResponses["coloc"];
+      } else if (message.includes('contact') || message.includes('support')) {
+        return unicolocResponses["contact"];
+      } else {
+        return unicolocResponses["default"];
+      }
+    }
+    
+    // Message de bienvenue automatique après 2 secondes
+    setTimeout(() => {
+      addMessage(unicolocResponses["hello"], 'bot');
+    }, 2000);
+  });
+  
+  </script>
+
+{% include 'parts/footer.html' %}

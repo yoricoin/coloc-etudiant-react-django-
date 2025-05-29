@@ -1,0 +1,145 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home/notifications.css' %}">
+<div class="notifications-container my-8">
+  <h2 class="notifications-title text-2xl font-bold mb-6">Notifications</h2>
+
+  {% if notifications %}
+    <ul class="space-y-4">
+      {% for notif in notifications %}
+        <li class="notification-item border rounded-lg p-4 {% if not notif.lu %}notification-unread bg-gray-50{% else %}bg-white{% endif %} {% if forloop.first %}notification-new{% endif %}">
+          <div class="flex justify-between items-start notification-content">
+            <div class="flex-grow">
+              <p class="font-medium text-gray-800 mb-1">{{ notif.message }}</p>
+              <div class="notification-date text-gray-500 text-sm">{{ notif.date }}</div>
+            </div>
+            
+            <div class="notification-actions ml-4 flex-shrink-0">
+              <div class="flex items-center space-x-2">
+                <!-- Boutons d'action pour les demandes -->
+                {% if notif.demande %}
+                  {% if notif.demande.statut == 'en_attente' %}
+                    <form method="post" action="{% url 'traiter_demande' demande_id=notif.demande.id %}" class="inline-flex space-x-2">
+                      {% csrf_token %}
+                      <button type="submit" name="action" value="accepter" class="btn-accept">
+                        Accepter
+                      </button>
+                      <button type="submit" name="action" value="refuser" class="btn-reject">
+                        Refuser
+                      </button>
+                    </form>
+                  {% elif notif.demande.statut == 'acceptee' %}
+                    <span class="status status-accepted">Acceptée</span>
+                  {% elif notif.demande.statut == 'refusee' %}
+                    <span class="status status-rejected">Refusée</span>
+                  {% endif %}
+                {% endif %}
+
+                <!-- Bouton de suppression -->
+                 <form method="post" action="{% url 'supprimer_notification' notification_id=notif.id %}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette notification ?');">
+    {% csrf_token %}
+    <button type="submit" class="btn-delete" title="Supprimer la notification">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+      </svg>
+    </button>
+  </form>
+              </div>
+            </div>
+          </div>
+          
+          {% if not notif.lu %}
+            <div class="notification-badge"></div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+
+    <!-- Bouton pour supprimer toutes les notifications -->
+    <div class="mt-6 text-center">
+      <form method="post" action="{% url 'supprimer_toutes_notifications' %}" class="inline-block" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer toutes les notifications ?');">
+        {% csrf_token %}
+        <button type="submit" class="btn-delete-all">
+          Supprimer toutes les notifications
+        </button>
+      </form>
+    </div>
+  {% else %}
+    <div class="no-notifications">
+      <p class="text-gray-500">Aucune notification pour le moment.</p>
+    </div>
+  {% endif %}
+</div>
+<style>
+ .notification-item {
+  position: relative;
+  padding-bottom: 2.5rem; /* pour ne pas que le bouton soit collé au texte */
+}
+.btn-delete-all {
+  margin-left: 360px;
+  background-color: #dc2626;       /* Rouge vif */
+  color: #f9fafb;                  /* Texte blanc très clair */
+  border: 1px solid #b91c1c;      /* Bordure rouge foncé */
+  border-radius: 8px;              /* Coins arrondis un peu plus marqués */
+  padding: 10px 20px;              /* Plus de padding pour meilleure ergonomie */
+  font-weight: 600;                /* Texte un peu plus gras */
+  font-size: 16px;                 /* Taille de texte agréable */
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(220, 38, 38, 0.4); /* Ombre rouge légère */
+  transition: 
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.2s ease;
+}
+
+.btn-delete-all:hover {
+  background-color: #b91c1c;        /* Rouge foncé au hover */
+  box-shadow: 0 6px 12px rgba(185, 28, 28, 0.6);
+  transform: translateY(-2px);
+}
+
+.btn-delete-all:active {
+  background-color: #7f1414;        /* Rouge encore plus foncé à l'appui */
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+
+
+.btn-delete {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background-color: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-delete:hover {
+  background-color: #fecaca;
+  border-color: #f87171;
+  transform: scale(1.05);
+}
+
+.btn-delete:active {
+  background-color: #dc2626;
+  color: white;
+  transform: scale(0.95);
+}
+
+.btn-delete svg {
+  width: 20px;
+  height: 20px;
+}
+
+</style>
+{% endblock %}

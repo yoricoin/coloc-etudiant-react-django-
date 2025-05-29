@@ -1,0 +1,99 @@
+/* Variables de couleurs personnalisées */
+:root {
+    --primary-color: #6c63ff;    /* Violet/bleu doux */
+    --secondary-color: #4d44db;  /* Violet plus foncé */
+    --primary-light: #e6e4ff;    /* Version claire de la couleur primaire */
+    --success-color: #60a5fa;    /* Couleur pour les messages de succès */
+}
+
+/* Styles pour le message de succès */
+#success-message {
+    background-color: rgba(240, 249, 255, 0.95);
+    color: var(--primary-color);
+    border-left: 3px solid var(--success-color);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    margin: 0;
+    
+    /* Positionnement en bas à droite */
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 1000;
+    min-width: 250px;
+    max-width: 350px;
+    
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    
+    /* Animation */
+    animation: slideUp 0.3s ease-out, fadeOut 0.5s ease-out 1.5s forwards;
+}
+
+#success-message::before {
+    content: '\f058';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+    color: var(--success-color);
+}
+
+/* Styles pour les éléments d'interface */
+.pagination .active {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.bg-blue-500 {
+    background-color: var(--primary-color) !important;
+}
+
+.bg-blue-600, .hover\:bg-blue-700:hover {
+    background-color: var(--secondary-color) !important;
+}
+
+.bg-blue-50 {
+    background-color: var(--primary-light) !important;
+}
+
+.text-blue-500, .text-blue-700 {
+    color: var(--primary-color) !important;
+}
+
+.focus\:ring-blue-500:focus {
+    --tw-ring-color: var(--primary-color) !important;
+}
+
+.focus\:border-blue-500:focus {
+    border-color: var(--primary-color) !important;
+}
+
+/* Icônes dans les cartes d'annonces */
+.fa-map-marker-alt.text-blue-500 {
+    color: var(--primary-color) !important;
+}
+
+/* Animations */
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}   

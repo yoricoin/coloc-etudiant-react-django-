@@ -1,0 +1,471 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+
+{% block content %}
+
+<title>Accueil - Toutes les annonces</title>
+<link rel="stylesheet" href="{% static 'css/home/home.css' %}">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Affichage du message de succès -->
+        {% if messages %}
+            <div class="bg-green-200 text-green-800 p-4 rounded-lg mb-4" id="success-message">
+                {% for message in messages %}
+                    {{ message }}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Titre et barre de recherche -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Toutes les annonces</h1>
+            
+            <!-- Barre de recherche et filtres -->
+            <div class="bg-white p-4 rounded-xl shadow-md">
+                <div class="space-y-4">
+                    <!-- Barre de recherche principale -->
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="Rechercher une annonce..." 
+                               class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <div class="absolute left-3 top-3.5 text-gray-400">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Filtres avancés -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <!-- Prix -->
+                        <div class="flex space-x-2">
+                            <div class="w-1/2">
+                                <label class="text-sm font-medium text-gray-700 mb-1 block">Prix min (DH)</label>
+                                <input type="number" id="prix-min" placeholder="Min" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div class="w-1/2">
+                                <label class="text-sm font-medium text-gray-700 mb-1 block">Prix max (DH)</label>
+                                <input type="number" id="prix-max" placeholder="Max" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <!-- Surface -->
+                        <div class="flex space-x-2">
+                            <div class="w-1/2">
+                                <label class="text-sm font-medium text-gray-700 mb-1 block">Surface min (m²)</label>
+                                <input type="number" id="surface-min" placeholder="Min" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div class="w-1/2">
+                                <label class="text-sm font-medium text-gray-700 mb-1 block">Surface max (m²)</label>
+                                <input type="number" id="surface-max" placeholder="Max" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+                        
+                        <!-- Chambres -->
+                        <div>
+                            <label class="text-sm font-medium text-gray-700 mb-1 block">Chambres</label>
+                            <select id="chambres-filter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Toutes</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4+</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Boutons -->
+                        <div class="flex items-end space-x-2">
+                            <button id="filter-button" class="flex-grow py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 flex justify-center items-center">
+                                <i class="fas fa-filter mr-2"></i> Filtrer
+                            </button>
+                            <button id="reset-filters" class="py-2 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition-colors duration-200 flex justify-center items-center">
+                                <i class="fas fa-redo-alt mr-2"></i> Réinitialiser
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Options de tri -->
+        <div class="flex justify-end mb-6">
+            <div class="relative">
+                <select id="sort-order" class="block appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:border-blue-500">
+                    <option value="default">Trier par</option>
+                    <option value="prix_asc">Prix croissant</option>
+                    <option value="prix_desc">Prix décroissant</option>
+                    <option value="date_desc">Date récente</option>
+                    <option value="date_asc">Date ancienne</option>
+                    <option value="surface_desc">Surface (grande à petite)</option>
+                    <option value="surface_asc">Surface (petite à grande)</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Résultats de recherche - Indicateur -->
+        <div id="search-results-info" class="mb-6 bg-blue-50 p-3 rounded-lg hidden">
+            <p class="text-blue-700">
+                <i class="fas fa-info-circle mr-2"></i>
+                Résultats de recherche - <span id="results-count">0</span> annonce(s) trouvée(s)
+            </p>
+        </div>
+
+        <!-- Liste des annonces -->
+        <div id="annonces-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            {% for annonce in annonces %}
+            <div class="annonce-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300" 
+                 data-prix="{{ annonce.prix }}"
+                 data-surface="{{ annonce.surface }}" 
+                 data-chambres="{{ annonce.chambre }}" 
+                 data-titre="{{ annonce.titre|lower }}" 
+                 data-adresse="{{ annonce.adresse|lower }}" 
+                 data-date="{{ annonce.date_disponibilite|date:'Y-m-d' }}">
+                <a href="{% url 'justevoir' annonce.id %}">
+                    <div class="relative h-48 overflow-hidden">
+                        <img class="w-full h-full object-cover" 
+                             src="{% if annonce.images.all %}{{ annonce.images.first.image.url }}{% else %}{% static 'images/default-property.jpg' %}{% endif %}" 
+                             alt="{{ annonce.titre }}">
+                       {% if  user.role != 'admin' %}
+                               {% if annonce.disponibilite %}
+                                 <div class="absolute top-2 right-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                       {{ annonce.prix }} DH/mois
+                                             </div>
+                               {% else %}
+                            <div class="absolute top-2 right-2 bg-gray-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                        Réservée
+                             </div>_
+                         {% endif %}
+                                 {% endif %}
+
+                        {% if user.is_authenticated and user.role == 'admin' %}
+                        <form action="{% url 'modannonce' annonce.id %}">
+                        <button class="edit-badge" aria-label="Modifier l'annonce {{ annonce.titre }}">
+                            <i class="far fa-edit" aria-hidden="true"></i>
+                        </button></form>
+                        {% endif %}
+                        {% if user.is_authenticated and user.role == 'User' %}
+                        <!-- botonaaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-->
+                        <form action="{% url 'ajouter_favoris' annonce.id %}" method="POST" id="favoris-form-{{ annonce.id }}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-heart" aria-label="Ajouter aux favoris" id="heart-{{ annonce.id }}">
+                                {% if annonce.id in favoris_ids %}
+                                    <i class="fas fa-heart text-red-500" id="icon-{{ annonce.id }}"></i> <!-- Coeur rouge plein -->
+                                {% else %}
+                                    <i class="far fa-heart text-white-400" id="icon-{{ annonce.id }}"></i> <!-- Coeur vide gris -->
+                                {% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% if user.is_authenticated and user.role == 'admin' %}
+                        <form action="{% url 'supprimer_annonce' annonce.id %}" method="POST" id="favoris-form-{{ annonce.id }}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-supprimer" aria-label="Supprimer l'annonce" id="heart-{{ annonce.id }}">
+                            <i class="fas fa-trash-alt " id="icon-{{ annonce.id }}"></i> <!-- Coeur vide gris -->
+                        </form>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-1">{{ annonce.titre }}</h3>
+                        <p class="text-gray-600 mb-2">
+                            <i class="fas fa-map-marker-alt text-blue-500 mr-1"></i>
+                            {{ annonce.adresse }}
+                        </p>
+                        
+                        <div class="flex justify-between items-center mt-3">
+                            
+                            <div class="flex space-x-2 text-sm text-gray-500">
+                                <span><i class="fas fa-ruler-combined mr-1"></i> {{ annonce.surface }} m²</span>
+                                <span><i class="fas fa-bed mr-1"></i> {{ annonce.chambre }} ch.</span>
+                            </div>
+                            
+                            <span class="text-xs text-gray-500">
+                                <i class="far fa-clock mr-1"></i>
+                                {{ annonce.date_disponibilite|timesince }}
+                            </span>
+                        </div>
+                    </div>
+                </a>
+                
+               
+            </div>
+            {% empty %}
+            <div id="no-results" class="col-span-full text-center py-12">
+                <i class="fas fa-home text-4xl text-gray-400 mb-4"></i>
+                <h3 class="text-xl font-medium text-gray-600">Aucune annonce disponible pour le moment</h3>
+                <p class="text-gray-500 mt-2">Revenez plus tard ou créez votre propre annonce</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Message "Aucun résultat" (caché par défaut) -->
+        <div id="no-results-search" class="hidden col-span-full text-center py-12">
+            <i class="fas fa-search text-4xl text-gray-400 mb-4"></i>
+            <h3 class="text-xl font-medium text-gray-600">Aucune annonce ne correspond à votre recherche</h3>
+            <p class="text-gray-500 mt-2">Essayez de modifier vos critères de recherche</p>
+        </div>
+        
+        <!-- Pagination (vous pourriez avoir besoin d'adapter cette partie) -->
+        {% if annonces.has_other_pages %}
+        <div class="mt-8 flex justify-center">
+            <nav class="inline-flex rounded-md shadow">
+                {% if annonces.has_previous %}
+                <a href="?page={{ annonces.previous_page_number }}" class="px-3 py-2 rounded-l-md border border-gray-300 bg-white text-gray-500 hover:bg-gray-50">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+                {% endif %}
+                
+                {% for num in annonces.paginator.page_range %}
+                {% if annonces.number == num %}
+                <span class="px-3 py-2 border-t border-b border-gray-300 bg-blue-500 text-white">{{ num }}</span>
+                {% elif num > annonces.number|add:'-3' and num < annonces.number|add:'3' %}
+                <a href="?page={{ num }}" class="px-3 py-2 border-t border-b border-gray-300 bg-white text-gray-500 hover:bg-gray-50">{{ num }}</a>
+                {% endif %}
+                {% endfor %}
+                
+                {% if annonces.has_next %}
+                <a href="?page={{ annonces.next_page_number }}" class="px-3 py-2 rounded-r-md border border-gray-300 bg-white text-gray-500 hover:bg-gray-50">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+<script>
+    // Masquer le message après 2 secondes
+    setTimeout(function() {
+        var message = document.getElementById('success-message');
+        if (message) {
+            message.style.display = 'none';
+        }
+    }, 2000);
+
+    // Fonctions de filtrage
+    document.addEventListener('DOMContentLoaded', function() {
+        // Éléments du DOM
+        const searchInput = document.getElementById('search-input');
+        const prixMinInput = document.getElementById('prix-min');
+        const prixMaxInput = document.getElementById('prix-max');
+        const surfaceMinInput = document.getElementById('surface-min');
+        const surfaceMaxInput = document.getElementById('surface-max');
+        const chambresFilter = document.getElementById('chambres-filter');
+        const sortOrder = document.getElementById('sort-order');
+        const filterButton = document.getElementById('filter-button');
+        const resetButton = document.getElementById('reset-filters');
+        const annonceCards = document.querySelectorAll('.annonce-card');
+        const noResultsSearch = document.getElementById('no-results-search');
+        const searchResultsInfo = document.getElementById('search-results-info');
+        const resultsCountSpan = document.getElementById('results-count');
+        const annoncesContainer = document.getElementById('annonces-container');
+
+        // Fonction pour appliquer les filtres
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const prixMin = prixMinInput.value ? parseFloat(prixMinInput.value) : 0;
+            const prixMax = prixMaxInput.value ? parseFloat(prixMaxInput.value) : Infinity;
+            const surfaceMin = surfaceMinInput.value ? parseFloat(surfaceMinInput.value) : 0;
+            const surfaceMax = surfaceMaxInput.value ? parseFloat(surfaceMaxInput.value) : Infinity;
+            const chambres = chambresFilter.value;
+            
+            let visibleCount = 0;
+            let filteredAnnonces = [];
+            
+            // Appliquer les filtres à chaque annonce
+            annonceCards.forEach(card => {
+                const prix = parseFloat(card.dataset.prix);
+                const surface = parseFloat(card.dataset.surface);
+                const chambreCount = parseInt(card.dataset.chambres);
+                const titre = card.dataset.titre;
+                const adresse = card.dataset.adresse;
+                
+                // Vérifier si l'annonce correspond aux critères
+                const matchesSearch = searchTerm === '' || 
+                                     titre.includes(searchTerm) || 
+                                     adresse.includes(searchTerm);
+                                     
+                const matchesPrix = prix >= prixMin && prix <= prixMax;
+                const matchesSurface = surface >= surfaceMin && surface <= surfaceMax;
+                
+                let matchesChambres = true;
+                if (chambres) {
+                    if (chambres === '4') {
+                        matchesChambres = chambreCount >= 4;
+                    } else {
+                        matchesChambres = chambreCount === parseInt(chambres);
+                    }
+                }
+                
+                // Afficher ou masquer l'annonce
+                if (matchesSearch && matchesPrix && matchesSurface && matchesChambres) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                    filteredAnnonces.push(card);
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            // Mettre à jour le compteur de résultats
+            resultsCountSpan.textContent = visibleCount;
+            
+            // Afficher ou masquer le message "Aucun résultat"
+            if (visibleCount === 0) {
+                noResultsSearch.classList.remove('hidden');
+            } else {
+                noResultsSearch.classList.add('hidden');
+            }
+            
+            // Afficher le bandeau de résultats de recherche si un filtre est appliqué
+            if (searchTerm || prixMinInput.value || prixMaxInput.value || 
+                surfaceMinInput.value || surfaceMaxInput.value || chambres) {
+                searchResultsInfo.classList.remove('hidden');
+            } else {
+                searchResultsInfo.classList.add('hidden');
+            }
+            
+            // Appliquer le tri
+            if (sortOrder.value !== 'default' && filteredAnnonces.length > 0) {
+                sortAnnonces(filteredAnnonces);
+            }
+        }
+        
+        // Fonction pour trier les annonces
+        function sortAnnonces(annonces) {
+            const sortValue = sortOrder.value;
+            
+            // Convertir NodeList en Array pour pouvoir trier
+            const annonceArray = Array.from(annonces);
+            
+            annonceArray.sort((a, b) => {
+                switch(sortValue) {
+                    case 'prix_asc':
+                        return parseFloat(a.dataset.prix) - parseFloat(b.dataset.prix);
+                    case 'prix_desc':
+                        return parseFloat(b.dataset.prix) - parseFloat(a.dataset.prix);
+                    case 'date_desc':
+                        return new Date(b.dataset.date) - new Date(a.dataset.date);
+                    case 'date_asc':
+                        return new Date(a.dataset.date) - new Date(b.dataset.date);
+                    case 'surface_desc':
+                        return parseFloat(b.dataset.surface) - parseFloat(a.dataset.surface);
+                    case 'surface_asc':
+                        return parseFloat(a.dataset.surface) - parseFloat(b.dataset.surface);
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Réorganiser les éléments dans le DOM
+            annonceArray.forEach(annonce => {
+                annoncesContainer.appendChild(annonce);
+            });
+        }
+        
+        // Fonction pour réinitialiser tous les filtres
+        function resetFilters() {
+            searchInput.value = '';
+            prixMinInput.value = '';
+            prixMaxInput.value = '';
+            surfaceMinInput.value = '';
+            surfaceMaxInput.value = '';
+            chambresFilter.value = '';
+            sortOrder.value = 'default';
+            
+            // Afficher toutes les annonces
+            annonceCards.forEach(card => {
+                card.classList.remove('hidden');
+            });
+            
+            // Masquer les messages de résultats
+            searchResultsInfo.classList.add('hidden');
+            noResultsSearch.classList.add('hidden');
+        }
+        
+        // Événements
+        filterButton.addEventListener('click', applyFilters);
+        resetButton.addEventListener('click', resetFilters);
+        
+        // Appliquer les filtres à la frappe (avec délai)
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(applyFilters, 300);
+        });
+        
+        // Appliquer les filtres au changement de tri
+        sortOrder.addEventListener('change', applyFilters);
+    });
+</script>
+
+<style>
+    .btn-supprimer{
+    position: absolute;
+    top:10px;
+    left: 20px;
+    color: white;
+    }
+    
+    .btn-heart{
+    position: absolute;
+    top:10px;
+    left: 20px;
+    color: white;
+    }
+    .fas.fa-heart {
+    color: red;  /* Donne une couleur rouge au cœur plein */
+}
+.edit-badge {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.5rem; /* Réduit légèrement le padding vertical */
+    border-radius: 0.375rem;
+    border: none; /* Supprime la bordure par défaut du bouton */
+    cursor: pointer;
+    z-index: 10;
+    transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    display: flex; /* Pour centrer l'icône */
+    align-items: center;
+    justify-content: center; /* Si pas de texte, centre horizontalement aussi */
+    width: 2rem; /* Taille fixe plus petite */
+    height: 2rem;
+    line-height: 1; /* Important pour le centrage vertical dans une taille fixe */
+}
+
+
+</style>
+
+<script>
+   
+document.addEventListener("DOMContentLoaded", function() {
+    const forms = document.querySelectorAll("form[id^='favoris-form-']");
+    forms.forEach(function(form) {
+        form.addEventListener("submit", function(e) {
+            const confirmation = confirm("Êtes-vous sûr d ajouter cette annonce aux favoris ?");
+            if (!confirmation) {
+                e.preventDefault();
+            }
+        });
+    });
+});
+</script>
+
+
+
+{% endblock %}
+

@@ -1,0 +1,412 @@
+    /* Police moderne */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    /* Variables de couleur */
+    :root {
+        --primary-color: #6c63ff;          /* Violet/bleu doux */
+        --primary-light: #8a81ff;          /* Version plus claire */
+        --secondary-color: #4d44db;        /* Violet plus foncé */
+        --accent-color: #ff6584;           /* Rose pour les accents */
+        --light-color: #f8f9fa;            /* Fond clair */
+        --dark-color: #343a40;             /* Texte foncé */
+        --border-color: #e1e5ee;           /* Couleur de bordure */
+        --error-color: #e74c3c;            /* Rouge pour les erreurs */
+        --success-color: #2ecc71;          /* Vert pour les succès */
+    }
+    
+    /* Reset et styles de base */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    /* Conteneur principal */
+    .register-wrapper {
+        width: 100%;
+        max-width: 1200px;
+        padding: 1.5rem;
+        display: flex;
+        justify-content: center;
+        position: relative;
+    }
+    
+    /* Éléments décoratifs d'arrière-plan */
+    .register-wrapper::before, 
+    .register-wrapper::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        z-index: -1;
+    }
+    
+    .register-wrapper::before {
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(to right, var(--primary-light), var(--accent-color));
+        opacity: 0.3;
+        top: -50px;
+        left: 10%;
+        filter: blur(20px);
+    }
+    
+    .register-wrapper::after {
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(to right, var(--accent-color), var(--primary-color));
+        opacity: 0.2;
+        bottom: -70px;
+        right: 10%;
+        filter: blur(30px);
+    }
+    
+    /* Conteneur du formulaire */
+    .register-container {
+        background-color: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 500px;
+        padding: 3rem;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+    
+    .register-container:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(108, 99, 255, 0.15);
+    }
+    
+    /* Effet de bordure supérieure dégradée */
+    .register-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+        z-index: 2;
+    }
+    
+    /* Titre du formulaire */
+    .register-title {
+        color: var(--dark-color);
+        text-align: center;
+        margin-bottom: 2.5rem;
+        font-weight: 700;
+        font-size: 2.2rem;
+        position: relative;
+        background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .register-title::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 60px;
+        height: 4px;
+        background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+        border-radius: 4px;
+    }
+    
+    /* Formulaire d'inscription */
+    .register-form {
+        margin-top: 2rem;
+    }
+    
+    .register-form p {
+        margin-bottom: 1.8rem;
+        position: relative;
+    }
+    
+    .register-form label {
+        display: block;
+        margin-bottom: 0.6rem;
+        color: var(--dark-color);
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: color 0.3s ease;
+    }
+    
+    .register-form p:focus-within label {
+        color: var(--primary-color);
+    }
+    
+    .register-form input {
+        width: 100%;
+        padding: 0.9rem 1.2rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background-color: #fcfcfd;
+    }
+    
+    .register-form input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.15);
+        outline: none;
+        background-color: white;
+    }
+    
+    /* Style pour les champs requis */
+    .register-form label[for*="id_password"], 
+    .register-form label[for*="id_username"], 
+    .register-form label[for*="id_email"] {
+        position: relative;
+    }
+    
+    .register-form label[for*="id_password"]::after, 
+    .register-form label[for*="id_username"]::after, 
+    .register-form label[for*="id_email"]::after {
+        content: '*';
+        color: var(--accent-color);
+        margin-left: 4px;
+    }
+    
+    /* Messages d'erreur */
+    .register-form ul.errorlist {
+        list-style: none;
+        color: var(--error-color);
+        font-size: 0.85rem;
+        margin-top: 0.6rem;
+        padding: 0.5rem 0.8rem;
+        background-color: rgba(231, 76, 60, 0.08);
+        border-radius: 6px;
+        border-left: 3px solid var(--error-color);
+    }
+    
+    /* Texte d'aide */
+    .register-form .helptext {
+        display: block;
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        font-style: italic;
+    }
+    
+    /* Bouton d'inscription */
+    .register-button {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.5px;
+    }
+    
+    .register-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.2),
+            transparent
+        );
+        transition: 0.5s;
+    }
+    
+    .register-button:hover {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(108, 99, 255, 0.25);
+    }
+    
+    .register-button:hover::before {
+        left: 100%;
+    }
+    
+    .register-button:active {
+        transform: translateY(1px);
+    }
+    
+    /* Pied de page */
+    .register-footer {
+        margin-top: 2.5rem;
+        text-align: center;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+    
+    .register-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .register-link::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background-color: var(--primary-color);
+        transition: width 0.3s ease;
+    }
+    
+    .register-link:hover {
+        color: var(--secondary-color);
+    }
+    
+    .register-link:hover::after {
+        width: 100%;
+    }
+    
+    /* Animation d'entrée */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .register-container {
+        animation: fadeIn 0.7s ease-out forwards;
+    }
+    
+    /* Animation pour les champs de formulaire */
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .register-form p {
+        animation: slideInRight 0.5s ease-out forwards;
+        opacity: 0;
+    }
+    
+    .register-form p:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+    
+    .register-form p:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .register-form p:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+    
+    .register-form p:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+    
+    .register-form p:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .register-container {
+            padding: 2.5rem 2rem;
+        }
+        
+        .register-title {
+            font-size: 1.9rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .register-wrapper {
+            padding: 1rem;
+        }
+        
+        .register-container {
+            padding: 2rem 1.5rem;
+        }
+        
+        .register-title {
+            font-size: 1.6rem;
+        }
+        
+        .register-form input {
+            padding: 0.8rem 1rem;
+        }
+        
+        .register-button {
+            padding: 0.9rem;
+        }
+    }
+    
+    /* Support pour le mode sombre */
+    @media (prefers-color-scheme: dark) {
+        body {
+            background: linear-gradient(135deg, #1a1c20 0%, #121418 100%);
+        }
+        
+        .register-container {
+            background-color: #1e2129;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .register-title {
+            color: white;
+        }
+        
+        .register-form label {
+            color: #e1e5ee;
+        }
+        
+        .register-form input {
+            background-color: #2a2d39;
+            border-color: #3a3e4e;
+            color: white;
+        }
+        
+        .register-form input:focus {
+            background-color: #2d3142;
+            border-color: var(--primary-color);
+        }
+        
+        .register-form .helptext {
+            color: #b0b3c2;
+        }
+        
+        .register-footer {
+            color: #b0b3c2;
+        }
+    }

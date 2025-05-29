@@ -1,0 +1,510 @@
+{% extends 'parts/main.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/home/annonce/modifier.css' %}">
+<main>
+    <form method="post" action="{% url 'modifier_annonce' annonce.id %}" enctype="multipart/form-data" id="locationForm">
+        {% csrf_token %}
+        
+        <!-- Fil d'Ariane -->
+        <nav class="text-sm text-gray-500 mb-4">
+            <a href="{% url 'mesannonces' %}" class="hover:text-blue-500">mes annonces</a> > 
+            <span class="font-medium">Modifier: {{ annonce.titre }}</span>
+        </nav>
+        
+        <!-- Form Fields Section -->
+        <div class="form-fields">
+            <!-- Basic Information Fields -->
+            <div class="form-group">
+                <label for="titre">Titre de l'annonce :</label>
+                {{ formulaire.titre }}
+                {% if formulaire.titre.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.titre.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description :</label>
+                {{ formulaire.description }}
+                {% if formulaire.description.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.description.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="adresse">Adresse :</label>
+                {{ formulaire.adresse }}
+                {% if formulaire.adresse.errors %}
+                    <ul class="error-list">
+                        {% for error in formulaire.adresse.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <!-- Property Details Fields -->
+            <div class="property-details">
+                <div class="form-group">
+                    <label for="surface">Surface :</label>
+                    {{ formulaire.surface }}
+                    {% if formulaire.surface.errors %}
+                        <ul class="error-list">
+                            {% for error in formulaire.surface.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="chambre">Chambre :</label>
+                    {{ formulaire.chambre }}
+                    {% if formulaire.chambre.errors %}
+                        <ul class="error-list">
+                            {% for error in formulaire.chambre.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="etage">Etage :</label>
+                    {{ formulaire.etage }}
+                    {% if formulaire.etage.errors %}
+                        <ul class="error-list">
+                            {% for error in formulaire.etage.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="prix">Prix :</label>
+                    {{ formulaire.prix }}
+                    {% if formulaire.prix.errors %}
+                        <ul class="error-list">
+                            {% for error in formulaire.prix.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Amenities Checkboxes -->
+            <div class="amenities-section">
+                <h3>Caractéristiques et équipements</h3>
+                <div class="amenities-grid">
+                    <div class="amenity-item">
+                        <label for="parking">Parking :</label>
+                        {{ formulaire.parking }} 
+                        {% if formulaire.parking.errors %}
+                            <ul class="error-list">
+                                {% for error in formulaire.parking.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="amenity-item">
+                        <label for="wifi">Wifi :</label>
+                        {{ formulaire.wifi }} 
+                        {% if formulaire.wifi.errors %}
+                            <ul class="error-list">
+                                {% for error in formulaire.wifi.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="amenity-item">
+                        <label for="fumeur">Fumeur :</label>
+                        {{ formulaire.fumeur }} 
+                        {% if formulaire.fumeur.errors %}
+                            <ul class="error-list">
+                                {% for error in formulaire.fumeur.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="amenity-item">
+                        <label for="animaux">Animaux :</label>
+                        {{ formulaire.animaux }} 
+                        {% if formulaire.animaux.errors %}
+                            <ul class="error-list">
+                                {% for error in formulaire.animaux.errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Images Section -->
+        <div class="images-section">
+            <!-- Existing Images -->
+            <div class="existing-images-container">
+                <h3>Images actuelles</h3>
+                <div class="existing-images-grid">
+                    {% if annonce.images.all %}
+                        {% for image in annonce.images.all %}
+                            <div class="existing-image">
+                                <img src="{{ image.image.url }}" alt="Image {{ forloop.counter }}">
+                                <input type="checkbox" name="delete_images" value="{{ image.id }}" id="delete_image_{{ image.id }}">
+                                <label for="delete_image_{{ image.id }}" class="delete-checkbox-label">Supprimer</label>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>Aucune image existante.</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Upload New Images -->
+            <div class="image-upload-container">
+                <label for="photos" class="file-label">
+                    <span class="upload-text">Ajouter de nouvelles images</span>
+                    <span class="upload-hint">Cliquez ou glissez-déposez vos images ici</span>
+                </label>
+                <input type="file" id="photos" name="image" multiple>
+                <div class="image-preview-container" id="preview-container"></div>
+                <div class="file-name"></div>
+                <div class="upload-progress">
+                    <div class="upload-progress-bar"></div>
+                </div>
+                <div id="errorMessage" class="error-message"></div>
+            </div>
+        </div>
+        
+        <!-- Form Buttons -->
+        <div class="form-buttons">
+            <button type="submit" class="submit-button">Enregistrer les modifications</button>
+            <a href="{% url 'mesannonces' %}" class="cancel-button">Annuler</a>
+        </div>
+    </form>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+    const photoInput = document.getElementById('photos');
+    const previewContainer = document.getElementById('preview-container');
+    const errorMessage = document.getElementById('errorMessage');
+    const progressBar = document.querySelector('.upload-progress');
+    const progressBarFill = document.querySelector('.upload-progress-bar');
+    const MAX_FILES = 10;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+    let selectedFiles = [];
+    
+    // Create a new DataTransfer object to manage the FileList
+    const dataTransfer = new DataTransfer();
+    
+    // Handle file selection
+    photoInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        
+        // Check total number of images (existing + new)
+        const existingImageCount = document.querySelectorAll('.existing-image').length;
+        if (existingImageCount + selectedFiles.length + files.length > MAX_FILES) {
+            errorMessage.textContent = `Vous ne pouvez pas avoir plus de ${MAX_FILES} photos au total.`;
+            return;
+        }
+    
+        // Clear previous error messages
+        errorMessage.textContent = '';
+        
+        // Show progress bar animation
+        progressBar.style.display = 'block';
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            progressBarFill.style.width = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    progressBar.style.display = 'none';
+                    progressBarFill.style.width = '0%';
+                }, 500);
+            }
+        }, 100);
+    
+        // Process each file
+        files.forEach(file => {
+            // Validate file size
+            if (file.size > MAX_FILE_SIZE) {
+                errorMessage.textContent = `Le fichier ${file.name} dépasse la taille maximale de 5MB.`;
+                return;
+            }
+    
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                errorMessage.textContent = `Le fichier ${file.name} n'est pas une image.`;
+                return;
+            }
+    
+            // Add file to our tracking arrays
+            selectedFiles.push(file);
+            dataTransfer.items.add(file);
+    
+            // Create preview for the image
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'image-preview';
+                previewDiv.innerHTML = `
+                    <img src="${event.target.result}" alt="${file.name}">
+                    <button type="button" class="remove-image" data-filename="${file.name}">×</button>
+                `;
+                previewContainer.appendChild(previewDiv);
+            };
+            reader.readAsDataURL(file);
+        });
+    
+        // Update the file input with our managed files
+        photoInput.files = dataTransfer.files;
+    });
+    
+    // Handle removing previewed images
+    previewContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-image')) {
+            const filename = e.target.getAttribute('data-filename');
+            
+            // Remove file from our tracking array
+            selectedFiles = selectedFiles.filter(file => file.name !== filename);
+            
+            // Rebuild the DataTransfer object
+            dataTransfer.items.clear();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            
+            // Update the file input
+            photoInput.files = dataTransfer.files;
+            
+            // Remove the preview element
+            e.target.closest('.image-preview').remove();
+        }
+    });
+    
+    // Form submission validation
+    document.getElementById('locationForm').addEventListener('submit', function(e) {
+        // Ensure at least one image remains (existing or new)
+        const existingImageCount = document.querySelectorAll('.existing-image').length;
+        const toDeleteCount = document.querySelectorAll('input[name="delete_images"]:checked').length;
+        
+        if (existingImageCount - toDeleteCount === 0 && selectedFiles.length === 0) {
+            e.preventDefault();
+            errorMessage.textContent = 'Veuillez conserver au moins une image pour votre annonce';
+            return;
+        }
+    });
+    
+    // Optional: Add drag and drop functionality
+    const fileLabel = document.querySelector('.file-label');
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+        fileLabel.classList.add('highlight');
+    }
+    
+    function unhighlight() {
+        fileLabel.classList.remove('highlight');
+    }
+    
+    fileLabel.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        photoInput.files = files;
+        
+        // Trigger the change event manually
+        const event = new Event('change');
+        photoInput.dispatchEvent(event);
+    }
+});document.addEventListener('DOMContentLoaded', function() {
+    const photoInput = document.getElementById('photos');
+    const previewContainer = document.getElementById('preview-container');
+    const errorMessage = document.getElementById('errorMessage');
+    const progressBar = document.querySelector('.upload-progress');
+    const progressBarFill = document.querySelector('.upload-progress-bar');
+    const MAX_FILES = 10;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
+    let selectedFiles = [];
+    
+    // Create a new DataTransfer object to manage the FileList
+    const dataTransfer = new DataTransfer();
+    
+    // Handle file selection
+    photoInput.addEventListener('change', function(e) {
+        const files = Array.from(e.target.files);
+        
+        // Check total number of images (existing + new)
+        const existingImageCount = document.querySelectorAll('.existing-image').length;
+        if (existingImageCount + selectedFiles.length + files.length > MAX_FILES) {
+            errorMessage.textContent = `Vous ne pouvez pas avoir plus de ${MAX_FILES} photos au total.`;
+            return;
+        }
+    
+        // Clear previous error messages
+        errorMessage.textContent = '';
+        
+        // Show progress bar animation
+        progressBar.style.display = 'block';
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            progressBarFill.style.width = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    progressBar.style.display = 'none';
+                    progressBarFill.style.width = '0%';
+                }, 500);
+            }
+        }, 100);
+    
+        // Process each file
+        files.forEach(file => {
+            // Validate file size
+            if (file.size > MAX_FILE_SIZE) {
+                errorMessage.textContent = `Le fichier ${file.name} dépasse la taille maximale de 5MB.`;
+                return;
+            }
+    
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                errorMessage.textContent = `Le fichier ${file.name} n'est pas une image.`;
+                return;
+            }
+    
+            // Add file to our tracking arrays
+            selectedFiles.push(file);
+            dataTransfer.items.add(file);
+    
+            // Create preview for the image
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'image-preview';
+                previewDiv.innerHTML = `
+                    <img src="${event.target.result}" alt="${file.name}">
+                    <button type="button" class="remove-image" data-filename="${file.name}">×</button>
+                `;
+                previewContainer.appendChild(previewDiv);
+            };
+            reader.readAsDataURL(file);
+        });
+    
+        // Update the file input with our managed files
+        photoInput.files = dataTransfer.files;
+    });
+    
+    // Handle removing previewed images
+    previewContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-image')) {
+            const filename = e.target.getAttribute('data-filename');
+            
+            // Remove file from our tracking array
+            selectedFiles = selectedFiles.filter(file => file.name !== filename);
+            
+            // Rebuild the DataTransfer object
+            dataTransfer.items.clear();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            
+            // Update the file input
+            photoInput.files = dataTransfer.files;
+            
+            // Remove the preview element
+            e.target.closest('.image-preview').remove();
+        }
+    });
+    
+    // Form submission validation
+    document.getElementById('locationForm').addEventListener('submit', function(e) {
+        // Ensure at least one image remains (existing or new)
+        const existingImageCount = document.querySelectorAll('.existing-image').length;
+        const toDeleteCount = document.querySelectorAll('input[name="delete_images"]:checked').length;
+        
+        if (existingImageCount - toDeleteCount === 0 && selectedFiles.length === 0) {
+            e.preventDefault();
+            errorMessage.textContent = 'Veuillez conserver au moins une image pour votre annonce';
+            return;
+        }
+    });
+    
+    // Optional: Add drag and drop functionality
+    const fileLabel = document.querySelector('.file-label');
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        fileLabel.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+        fileLabel.classList.add('highlight');
+    }
+    
+    function unhighlight() {
+        fileLabel.classList.remove('highlight');
+    }
+    
+    fileLabel.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        photoInput.files = files;
+        
+        // Trigger the change event manually
+        const event = new Event('change');
+        photoInput.dispatchEvent(event);
+    }
+});
+</script>
+
+
+{% endblock %}
