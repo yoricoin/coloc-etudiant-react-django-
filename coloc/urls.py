@@ -1,7 +1,9 @@
 from django.urls import path
 from .views import * 
+from . import api_views
 
 urlpatterns = [
+    # HTML Views
     path('register/', register, name='register'),
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
@@ -29,22 +31,33 @@ urlpatterns = [
     path('notifications/', notifications, name='notifications'),
     path('envoyer_demande/<int:annonce_id>/', envoyer_demande, name='envoyer_demande'),
     path('traiter-demande/<int:demande_id>/', traiter_demande, name='traiter_demande'),
-    path('notifications/supprimer/<int:notification_id>/',supprimer_notification, name='supprimer_notification'),
+    path('notifications/supprimer/<int:notification_id>/', supprimer_notification, name='supprimer_notification'),
     path('notifications/supprimer-toutes/', supprimer_toutes_notifications, name='supprimer_toutes_notifications'),
     path('annonce/<int:annonce_id>/rendre-disponible/', rendre_disponible, name='rendre_disponible'),
     path('contact_view/', contact_view, name='contact_view'),
     path('admin/messages/', admin_message_list, name='message_list'),
     path('admin/messages/<int:message_id>/delete/', delete_message, name='delete_message'),
-   
 
-
-
-   
-
-    
-
- 
-    
-
-       
+    # REST API endpoints
+    path('api/csrf/', api_views.api_csrf_token, name='api_csrf'),
+    path('api/status/', api_views.api_user_status, name='api_status'),
+    path('api/login/', api_views.api_login, name='api_login'),
+    path('api/register/', api_views.api_register, name='api_register'),
+    path('api/logout/', api_views.api_logout, name='api_logout'),
+    path('api/profile/update/', api_views.api_profile_update, name='api_profile_update'),
+    path('api/profile/change-password/', api_views.api_change_password, name='api_change_password'),
+    path('api/annonces/', api_views.api_annonces, name='api_annonces'),
+    path('api/annonces/<int:pk>/', api_views.api_annonce_detail, name='api_annonce_detail'),
+    path('api/mesannonces/', api_views.api_mes_annonces, name='api_mes_annonces'),
+    path('api/annonces/<int:pk>/rendre-disponible/', api_views.api_rendre_disponible, name='api_rendre_disponible'),
+    path('api/favoris/', api_views.api_favoris, name='api_favoris'),
+    path('api/envoyer_demande/<int:pk>/', api_views.api_envoyer_demande, name='api_envoyer_demande'),
+    path('api/traiter_demande/<int:pk>/', api_views.api_traiter_demande, name='api_traiter_demande'),
+    path('api/notifications/', api_views.api_notifications, name='api_notifications'),
+    path('api/notifications/<int:pk>/', api_views.api_notifications, name='api_notification_detail'),
+    path('api/contact/', api_views.api_contact, name='api_contact'),
+    path('api/admin/users/', api_views.api_admin_users, name='api_admin_users'),
+    path('api/admin/users/<int:pk>/', api_views.api_admin_users, name='api_admin_user_detail'),
+    path('api/admin/messages/', api_views.api_admin_messages, name='api_admin_messages'),
+    path('api/admin/messages/<int:pk>/', api_views.api_admin_messages, name='api_admin_message_detail'),
 ]

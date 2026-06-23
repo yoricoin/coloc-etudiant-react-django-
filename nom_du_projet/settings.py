@@ -40,11 +40,14 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'coloc',
     'widget_tweaks',
+    'rest_framework',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -59,6 +62,7 @@ TEMPLATES = [
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [
             os.path.join(BASE_DIR, 'templates'),  # Chemin vers le dossier templates
+            os.path.join(BASE_DIR, 'frontend/dist'),  # Chemin vers le build React
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -130,9 +134,32 @@ STATIC_ROOT = os.path.join(BASE_DIR,'static') #pour le sortir hors projet
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
  
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR,'coloc/static')  # Remplacez "mon_app" par le nom de votre application
+    os.path.join(BASE_DIR, 'coloc/static'),  # Remplacez "mon_app" par le nom de votre application
+    os.path.join(BASE_DIR, 'frontend/dist'), # Build React assets
 ]
 
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# CORS and REST Framework Configurations
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",  # React development server
+]
+CORS_ALLOW_CREDENTIALS = True
+
+# Standard Django CSRF cookie setup for React to read it
+CSRF_COOKIE_HTTPONLY = False
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.AllowAny',
+    ]
+}
+
